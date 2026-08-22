@@ -1,1 +1,1 @@
-caminar,tren,estación,juego de mesa,dado,paseo,ciudad,registro,amigos,viaje
+Yamanote,Sapporo,metro,tranvía,Osaka,Hankyu,caminar,tren,estación,dados,juego de mesa

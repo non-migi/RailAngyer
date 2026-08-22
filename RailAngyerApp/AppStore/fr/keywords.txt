@@ -1,1 +1,1 @@
-marche,train,station,jeu de plateau,dé,balade,ville,enregistrement,amis,voyage
+Yamanote,Sapporo,métro,tram,Osaka,Hankyu,marche,train,gare,dés,jeu de plateau,balade

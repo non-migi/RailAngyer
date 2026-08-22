@@ -357,6 +357,72 @@ def push_localizations(token: str, app: str, apply: bool) -> None:
         raise SystemExit(f"\n入らなかった言語: {' '.join(failed)}")
 
 
+def push_app_info(token: str, app: str, apply: bool) -> None:
+    """アプリの名前とサブタイトルを、言語ごとに入れる。
+
+    > ⚠️ **説明文とは置き場が違う。** 説明・キーワードはバージョンにぶら下がる
+    > （`appStoreVersionLocalizations`）が、**名前とサブタイトルはアプリ本体**に
+    > ぶら下がる（`appInfoLocalizations`）。前者だけ入れていたため、
+    > **どの言語で開いても名前が日本語のまま**で、サブタイトルは日本語にしか無かった。
+
+    名前もサブタイトルも30文字まで。超えると 409 で弾かれる。
+    """
+    info = get(f"/v1/apps/{app}/appInfos", token).get("data", [])
+    if not info:
+        raise SystemExit("appInfo が取れません")
+    info_id = info[0]["id"]
+    existing = {x["attributes"]["locale"]: x for x in
+                get(f"/v1/appInfos/{info_id}/appInfoLocalizations?limit=50",
+                    token).get("data", [])}
+
+    for folder in sorted(os.listdir(STORE_TEXT_DIR)):
+        directory = os.path.join(STORE_TEXT_DIR, folder)
+        if not os.path.isdir(directory):
+            continue
+        texts = {}
+        for field, name in (("name", "name.txt"), ("subtitle", "subtitle.txt")):
+            path = os.path.join(directory, name)
+            if os.path.exists(path):
+                texts[field] = open(path, encoding="utf-8").read().strip()
+        if not texts:
+            continue
+
+        locale = asc_locale(folder)
+        label = locale if locale == folder else f"{folder}→{locale}"
+        print(f"[{label}] {texts.get('name', '')} / {texts.get('subtitle', '')}")
+        if not apply:
+            continue
+
+        if locale in existing:
+            item_id = existing[locale]["id"]
+            request("PATCH", f"/v1/appInfoLocalizations/{item_id}", token,
+                    {"data": {"type": "appInfoLocalizations", "id": item_id,
+                              "attributes": texts}})
+        else:
+            request("POST", "/v1/appInfoLocalizations", token,
+                    {"data": {"type": "appInfoLocalizations",
+                              "attributes": {**texts, "locale": locale},
+                              "relationships": {"appInfo": {
+                                  "data": {"type": "appInfos", "id": info_id}}}}})
+
+    if not apply:
+        print("\n（--yes を付けると実際に入れます）")
+
+
+def set_primary_locale(token: str, app: str, locale: str, apply: bool) -> None:
+    """ストアの主要言語。**その言語が用意されていない国では、ここの文面が出る**"""
+    now = get(f"/v1/apps/{app}", token).get("data", {}) \
+        .get("attributes", {}).get("primaryLocale")
+    print(f"主要言語: {now} → {locale}")
+    if apply:
+        request("PATCH", f"/v1/apps/{app}", token,
+                {"data": {"type": "apps", "id": app,
+                          "attributes": {"primaryLocale": locale}}})
+        print("入れました")
+    else:
+        print("\n（--yes を付けると実際に入れます）")
+
+
 def attributes_reject_whats_new(token: str, version: dict) -> bool:
     """初回リリースかどうか。まだ公開されたことが無ければリリースノートは送れない"""
     return version["attributes"].get("appVersionState") == "PREPARE_FOR_SUBMISSION" \
@@ -582,6 +648,10 @@ def main() -> None:
                         help="主カテゴリ（と副カテゴリ）を決める 例: NAVIGATION HEALTH_AND_FITNESS")
     parser.add_argument("--territories", nargs="+", metavar="国",
                         help="配信する国。world で全世界 例: --territories world")
+    parser.add_argument("--app-info", action="store_true",
+                        help="名前とサブタイトルを言語ごとに入れる")
+    parser.add_argument("--primary-locale", metavar="言語",
+                        help="ストアの主要言語を決める 例: en-US")
     parser.add_argument("--content-rights", choices=["uses", "none"],
                         help="コンテンツ配信権に答える（uses=第三者のものを含む）")
     parser.add_argument("--submit", action="store_true", help="審査へ出す")
@@ -601,6 +671,10 @@ def main() -> None:
         set_categories(token, app, args.category, args.yes)
     elif args.territories:
         set_availability(token, app, args.territories, args.yes)
+    elif args.app_info:
+        push_app_info(token, app, args.yes)
+    elif args.primary_locale:
+        set_primary_locale(token, app, args.primary_locale, args.yes)
     elif args.content_rights:
         set_content_rights(token, app, args.content_rights == "uses", args.yes)
     elif args.submit:
