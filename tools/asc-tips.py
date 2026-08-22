@@ -32,6 +32,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -173,6 +174,53 @@ def set_price(token: str, iap_id: str, yen: int) -> None:
     print(f"  値段を入れました（¥{yen}）")
 
 
+def upload_screenshot(token: str, app: str, path: str, apply: bool) -> None:
+    """審査用の絵を、全部の商品に入れる。
+
+    **公開されない。** 審査する人が「どこに課金があるか」を探すためだけの絵で、
+    App Store には出ない。置き換えるときは古いものを消してから入れる"""
+    payload = open(path, "rb").read()
+    name = os.path.basename(path)
+    print(f"入れる絵: {path}（{len(payload) // 1024}KB）")
+
+    for product_id, item in sorted(existing(token, app).items()):
+        iap_id = item["id"]
+        old = get(f"/v2/inAppPurchases/{iap_id}/appStoreReviewScreenshot",
+                  token).get("data")
+        print(f"[{product_id}] {'入れ替える' if old else '入れる'}")
+        if not apply:
+            continue
+
+        if old:
+            request("DELETE",
+                    f"/v1/inAppPurchaseAppStoreReviewScreenshots/{old['id']}", token)
+
+        reserved = request("POST", "/v1/inAppPurchaseAppStoreReviewScreenshots", token, {
+            "data": {"type": "inAppPurchaseAppStoreReviewScreenshots",
+                     "attributes": {"fileName": name, "fileSize": len(payload)},
+                     "relationships": {"inAppPurchaseV2": {
+                         "data": {"type": "inAppPurchases", "id": iap_id}}}}})
+        shot_id = reserved["data"]["id"]
+        for operation in reserved["data"]["attributes"]["uploadOperations"]:
+            offset = operation["offset"]
+            chunk = payload[offset:offset + operation["length"]]
+            headers = {h["name"]: h["value"]
+                       for h in operation.get("requestHeaders", [])}
+            # 置き場は署名付きURL。**Bearer を足すと署名と食い違って 400 になる**
+            request(operation["method"], operation["url"], token,
+                    raw=chunk, headers=headers, authorize=False)
+        request("PATCH", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{shot_id}",
+                token, {"data": {"type": "inAppPurchaseAppStoreReviewScreenshots",
+                                 "id": shot_id,
+                                 "attributes": {"uploaded": True,
+                                                "sourceFileChecksum":
+                                                    hashlib.md5(payload).hexdigest()}}})
+        print("  入れました")
+
+    if not apply:
+        print("\n（--yes を付けると実際に入れます）")
+
+
 def create(token: str, app: str, apply: bool) -> None:
     found = existing(token, app)
 
@@ -233,6 +281,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="応援（App内課金）の商品を用意する")
     parser.add_argument("--show", action="store_true", help="いまの登録を見る")
     parser.add_argument("--create", action="store_true", help="足りない商品を作る")
+    parser.add_argument("--screenshot", metavar="PNG",
+                        help="審査用の絵を全商品に入れる（公開されない）")
     parser.add_argument("--yes", action="store_true", help="実際に書き込む")
     args = parser.parse_args()
 
@@ -240,7 +290,9 @@ def main() -> None:
     token = asc.make_token(*asc.find_key())
     app = submit.app_id(token)
 
-    if args.create:
+    if args.screenshot:
+        upload_screenshot(token, app, args.screenshot, args.yes)
+    elif args.create:
         create(token, app, args.yes)
     else:
         show(token, app)

@@ -33,6 +33,7 @@
 		3886453DD60AFC30114F1E53 /* TestHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 836563870DB4BE41BCFBBCCE /* TestHooks.swift */; };
 		389DA0D9ABC840A4ADD54710 /* ArrivalUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04EB9F6EBC7249DE65B2C846 /* ArrivalUITests.swift */; };
 		39C8D61D33C7AAE834005CE2 /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6A195889CC18D3B9AEE608 /* AppMain.swift */; };
+		3E9843815AFF801D7E4A6C4A /* TipScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A5521C3B5F9A56D0FCB483 /* TipScreenshotTests.swift */; };
 		3F36FCD791FD8107A058AF4B /* SupportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB09B4A51801DDC52446EDA9 /* SupportUITests.swift */; };
 		462B244869A041D213278872 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = 91FE2E0A08D63D744015264E /* TelemetryDeck */; };
 		4709BDB2B2425BDFE948D576 /* GameSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F772C0174D0030FFE12D7BC7 /* GameSessionStoreTests.swift */; };
@@ -55,6 +56,7 @@
 		7F846552B332E52C174977BA /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3904705B0EEBD442E11E0313 /* StationMapView.swift */; };
 		7FC4B2A1DAAEC0C1E4CE425A /* Terms.en.md in Resources */ = {isa = PBXBuildFile; fileRef = DD720613D5121F6FD630D3DC /* Terms.en.md */; };
 		80D9ADEC6F9651FB6954AD08 /* CourseSectionMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A148FD068DA4157D095BB5 /* CourseSectionMapView.swift */; };
+		899E9BDDC8C3DAD530ACFAFC /* RailAngyer.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 390AED66EDE8AFEBBFACE189 /* RailAngyer.storekit */; };
 		8AF626896AF776EA99D9630E /* Telemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B18FADA78E8F0DDB3A236 /* Telemetry.swift */; };
 		8CA055CE0AFB658E4042B6D5 /* InviteLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91CDEEE260865EBF8455D4E6 /* InviteLink.swift */; };
 		966F47B6C8E340A3AB9A6243 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A37C559F65A4BBB0C6E8C3 /* BoardView.swift */; };
@@ -148,6 +150,7 @@
 		1E7F563491D82043110DDCA5 /* TelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryTests.swift; sourceTree = "<group>"; };
 		1F20D423F434E767B13723EB /* SupportDeveloperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportDeveloperView.swift; sourceTree = "<group>"; };
 		1FEE96554B6F4AA60479F62D /* shoot-screenshots.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "shoot-screenshots.sh"; sourceTree = "<group>"; };
+		21F1A83C34B3F83DFFC0C991 /* asc-tips.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "asc-tips.py"; sourceTree = "<group>"; };
 		221879CB631B13ABDD16A06A /* RoomJoinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomJoinView.swift; sourceTree = "<group>"; };
 		22A37C559F65A4BBB0C6E8C3 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		22A4C352CE2E5D3474D7ADB1 /* nanboku_full.gpx */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = nanboku_full.gpx; sourceTree = "<group>"; };
@@ -157,6 +160,7 @@
 		2FB2C01086C5A7121DE5417D /* courses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = courses.json; sourceTree = "<group>"; };
 		37E2B5CCF0C7C821376CEA9A /* CourseSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseSelectionTests.swift; sourceTree = "<group>"; };
 		3904705B0EEBD442E11E0313 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
+		390AED66EDE8AFEBBFACE189 /* RailAngyer.storekit */ = {isa = PBXFileReference; path = RailAngyer.storekit; sourceTree = "<group>"; };
 		3A20C935B2EE85D434D111CF /* TurnFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnFlowView.swift; sourceTree = "<group>"; };
 		3A80E587671BA007350148C7 /* asc-devices.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "asc-devices.py"; sourceTree = "<group>"; };
 		3B470BF27494F68A94DA16FA /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
@@ -201,6 +205,7 @@
 		98F5289A8DF49229292880FD /* MasterSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MasterSeeder.swift; sourceTree = "<group>"; };
 		991D4D681568F3FE6A5E97E4 /* MissionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionEditorView.swift; sourceTree = "<group>"; };
 		A23AB8C2D3BC3C1C41272684 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A2A5521C3B5F9A56D0FCB483 /* TipScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipScreenshotTests.swift; sourceTree = "<group>"; };
 		A918CF5987848EB98F173073 /* CourseRouteProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseRouteProvider.swift; sourceTree = "<group>"; };
 		AF4B9BA948A725CC7E2E785A /* ModerationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModerationUITests.swift; sourceTree = "<group>"; };
 		B0A9DC1AF76F6A2EB0AA7331 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -377,6 +382,7 @@
 				95EF8FE62A29F60919E55E79 /* LocalizationUITests.swift */,
 				AF4B9BA948A725CC7E2E785A /* ModerationUITests.swift */,
 				60704DCD90679AFAEBB91412 /* PhotoVisibleUITests.swift */,
+				390AED66EDE8AFEBBFACE189 /* RailAngyer.storekit */,
 				8C919B61790E7CEBDC4103AE /* ResetJourneyUITests.swift */,
 				257D88AD64F7FB5DE49EDF5C /* RestoreUITests.swift */,
 				2C7F64663D8F88A6AF2C9CE2 /* ResumeButtonUITests.swift */,
@@ -386,6 +392,7 @@
 				5C2E5E2B5DA7E7520C6FC84B /* SummaryUITests.swift */,
 				CB09B4A51801DDC52446EDA9 /* SupportUITests.swift */,
 				16793C854280C0258AE421C5 /* TimingUITests.swift */,
+				A2A5521C3B5F9A56D0FCB483 /* TipScreenshotTests.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -485,6 +492,7 @@
 				5F5749FFB9626D14FB0D9674 /* asc-release.py */,
 				83453CDEB12A0F76E35CBED3 /* asc-setup.sh */,
 				02ABB2C7821A59E3C065B52C /* asc-submit.py */,
+				21F1A83C34B3F83DFFC0C991 /* asc-tips.py */,
 				F1D30F8A1690F5515077A8A5 /* asc-whattotest.py */,
 				C4482509E841F318F1BA3572 /* make-artwork.py */,
 				C69A11BBEA34D2D1F71B5559 /* make-preview.sh */,
@@ -545,6 +553,7 @@
 			buildConfigurationList = E47729BED4DA88CE44B92CC4 /* Build configuration list for PBXNativeTarget "RailAngyerAppUITests" */;
 			buildPhases = (
 				690E6287758CEB64720D00B9 /* Sources */,
+				2FC945BD3E428FA9687743F3 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -610,6 +619,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2FC945BD3E428FA9687743F3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				899E9BDDC8C3DAD530ACFAFC /* RailAngyer.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5ECCBF00C8E8435F479F2E27 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -655,6 +672,7 @@
 				D1DC90E4DD017E7A2D148E08 /* SummaryUITests.swift in Sources */,
 				3F36FCD791FD8107A058AF4B /* SupportUITests.swift in Sources */,
 				18734296FA3F7B8E59C5AC71 /* TimingUITests.swift in Sources */,
+				3E9843815AFF801D7E4A6C4A /* TipScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

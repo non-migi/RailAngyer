@@ -1,0 +1,45 @@
+{
+  "identifier" : "railangyer-tips",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [
+    {
+      "displayPrice" : "300",
+      "familyShareable" : false,
+      "internalID" : "A1000300",
+      "localizations" : [
+        {
+          "description" : "開発者にコーヒー1杯ぶんの応援を送ります。",
+          "displayName" : "コーヒー1杯ぶん",
+          "locale" : "ja_JP"
+        }
+      ],
+      "productID" : "com.nonmigi.railangyer.tip300",
+      "referenceName" : "Tip 300 yen (coffee)",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2980",
+      "familyShareable" : false,
+      "internalID" : "A1002980",
+      "localizations" : [
+        {
+          "description" : "開発者をしっかり応援します。",
+          "displayName" : "しっかり応援",
+          "locale" : "ja_JP"
+        }
+      ],
+      "productID" : "com.nonmigi.railangyer.tip2980",
+      "referenceName" : "Tip 2980 yen (big support)",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "ja_JP",
+    "_storefront" : "JPN"
+  },
+  "subscriptionGroups" : [ ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

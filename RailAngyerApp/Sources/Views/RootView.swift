@@ -487,6 +487,7 @@ private struct HomeDashboardView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: showSettings) { Image(systemName: "gearshape") }
+                    .accessibilityIdentifier("openSettings")
                     .accessibilityLabel("設定")
             }
         }

@@ -142,6 +142,12 @@ schemes:
         RailAngyerApp: all
         RailAngyerAppTests: [test]
         RailAngyerAppUITests: [test]
+    # **手元で応援画面を開くときに金額を出すための定義。**
+    # App Store Connect の商品は審査を通るまで降りてこない。
+    # なお **XcodeGen はこの指定を Run にしか入れない**。UIテストから使う
+    # ぶんは `TipScreenshotTests` が `SKTestSession` で自前に開く
+    run:
+      storeKitConfiguration: UITests/RailAngyer.storekit
     test:
       targets:
         - RailAngyerAppTests
