@@ -1,0 +1,4 @@
+Our first release.
+
+Roll a die to decide where to go, then actually walk from station to station.
+Includes 14 courses across Japan and overseas.

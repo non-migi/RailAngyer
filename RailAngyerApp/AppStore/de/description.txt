@@ -1,0 +1,25 @@
+Würfle und laufe so viele Stationen, wie die Zahl zeigt. An der Station wartet eine Aufgabe, die deine Freunde geschrieben haben.
+
+RailAngyer ist ein Laufspiel auf echten Bahnstationen. Du fährst nie mit der Bahn. Du schaust auf die Karte, läufst zur nächsten Station, erledigst dort die Aufgabe und würfelst erneut. Mehr ist es nicht.
+
+■ Der Würfel bestimmt den Weg
+Du wählst nicht selbst. Die Augenzahl sagt, wie viele Stationen weiter es geht, und du läufst jede Station dazwischen ab.
+
+■ Die Aufgaben schreiben deine Freunde
+„Fotografiere das Stationsschild." „Iss eine Schale Soba im Stehen." Für jede Station schreibt ihr Aufgaben, und bei der Ankunft wird eine gezogen. Ihr könnt sie bis zum Tag geheim halten oder vorher zeigen.
+
+■ Deine Strecke bleibt auf der Karte
+Der gelaufene Weg wird zu einer Linie, alle 50 m nach Tempo eingefärbt. Später siehst du, wo du abgebogen bist und wo dich der Anstieg gebremst hat.
+
+■ Plane und lade ein
+Legt Zeit, Treffpunkt und Abschnitt fest und teilt es. Wer den Link öffnet, tritt dem Raum direkt bei.
+
+■ Es läuft auch ohne Empfang
+Die Aufzeichnungen bleiben auf dem Gerät und werden geteilt, sobald es wieder Empfang gibt. In U-Bahn-Stationen kannst du die Ankunft von Hand eintragen.
+
+■ Strecken
+U-Bahn Sapporo (Namboku, Tozai, Toho), Straßenbahn Sapporo, Yamanote-Linie, Hankyu-Kyoto-Linie und Osaka-Ringlinie. Im Ausland: Berliner Ringbahn, Londoner Circle line, Moskauer Ring- und Große Ringlinie, Pekinger Linie 10, New Yorker 7 und die Los Angeles E Line. 14 Strecken, 341 Stationen. Ringstrecken lassen sich ganz umrunden, in beide Richtungen.
+
+--
+Dieses Spiel wird auf echten Straßen gelaufen. Bitte schau beim Gehen nicht aufs Handy und achte auf den Verkehr.
+Die Positionen der Stationen stammen aus offenen Daten und sind Näherungswerte. Entfernungen und Zeiten sind Schätzungen.

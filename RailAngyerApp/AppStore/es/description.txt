@@ -1,0 +1,25 @@
+Tira el dado y camina tantas estaciones como indique. Al llegar, te espera un reto escrito por tus amigos.
+
+RailAngyer es un juego de mesa a pie sobre estaciones de tren reales. Nunca subes al tren. Miras el mapa, caminas hasta la siguiente estación, cumples el reto al llegar y vuelves a tirar. Eso es todo el juego.
+
+■ El dado decide el destino
+No eliges tú. El número indica cuántas estaciones más allá vas, y recorres a pie todas las estaciones intermedias, una a una.
+
+■ Los retos los escriben tus amigos
+«Fotografía el cartel de la estación». «Come soba de pie». Cada uno escribe retos para cada estación y, al llegar, se saca uno. Podéis mantenerlos ocultos hasta el día o enseñároslos antes.
+
+■ Tu recorrido queda en el mapa
+El camino recorrido se convierte en una línea, coloreada cada 50 m según tu ritmo. Después verás dónde te desviaste y dónde te costó la cuesta.
+
+■ Organiza y invita
+Decidid la hora, el punto de encuentro y el tramo, y compartidlo. Quien abra el enlace entra directamente en la sala.
+
+■ Funciona sin cobertura
+Los registros quedan en el teléfono y se comparten cuando vuelve la señal. En estaciones subterráneas puedes marcar la llegada a mano.
+
+■ Recorridos
+Metro de Sapporo (Namboku, Tozai, Toho), tranvía de Sapporo, línea Yamanote, línea Hankyu Kyoto y línea circular de Osaka. En el extranjero: Ringbahn de Berlín, Circle line de Londres, líneas Koltsevaya y Bolshaya de Moscú, línea 10 de Pekín, el 7 de Nueva York y la línea E de Los Ángeles. 14 recorridos y 341 estaciones. Los circulares se pueden dar por completo, en cualquier sentido.
+
+--
+Este juego se juega caminando por calles reales. No mires el teléfono mientras andas y ten cuidado con el tráfico.
+La posición de las estaciones procede de datos públicos y es aproximada. Distancias y tiempos son estimaciones.

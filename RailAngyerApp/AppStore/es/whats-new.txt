@@ -1,0 +1,4 @@
+Nuestra primera versión.
+
+El dado decide adónde vas y caminas de verdad de una estación a otra.
+Incluye 14 recorridos en Japón y en el extranjero.

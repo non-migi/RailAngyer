@@ -1,0 +1,1 @@
+Tira el dado y camina tantas estaciones como salga. En cada parada te espera un reto escrito por tus amigos.

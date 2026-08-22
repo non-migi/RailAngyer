@@ -1,0 +1,25 @@
+Lancez le dé et marchez autant de stations qu'il indique. À la station d'arrivée, un défi écrit par vos amis vous attend.
+
+RailAngyer est un jeu de plateau à pied joué sur de vraies stations de train. Vous ne prenez jamais le train. Vous regardez la carte, marchez jusqu'à la station suivante, relevez le défi à l'arrivée, puis relancez. C'est tout le jeu.
+
+■ Le dé décide où aller
+Vous ne choisissez pas. Le chiffre indique de combien de stations vous avancez, et vous traversez à pied chaque station intermédiaire.
+
+■ Les défis sont écrits par vos amis
+« Photographier le panneau de la station. » « Manger des soba debout. » Chacun écrit un défi par station, et l'un d'eux est tiré à l'arrivée. Vous pouvez les garder cachés jusqu'au jour même ou les montrer à l'avance.
+
+■ Votre trajet reste sur la carte
+Le chemin parcouru devient une ligne, colorée tous les 50 m selon votre allure. Vous verrez ensuite où vous avez flâné et où la côte vous a ralenti.
+
+■ Planifiez et invitez
+Fixez l'heure, le lieu de rendez-vous et le tronçon, puis partagez. Celui qui ouvre le lien rejoint directement le salon.
+
+■ Ça marche même sans réseau
+Les enregistrements restent sur le téléphone et sont partagés dès le retour du réseau. Dans les stations souterraines, vous pouvez valider l'arrivée à la main.
+
+■ Parcours
+Métro de Sapporo (Namboku, Tozai, Toho), tramway de Sapporo, ligne Yamanote, ligne Hankyu Kyoto et ligne circulaire d'Osaka. À l'étranger : Ringbahn de Berlin, Circle line de Londres, lignes Koltsevaïa et Bolchaïa de Moscou, ligne 10 de Pékin, le 7 de New York et la ligne E de Los Angeles. 14 parcours, 341 stations. Les circulaires se bouclent entièrement, dans les deux sens.
+
+--
+Ce jeu se joue en marchant dans de vraies rues. Ne regardez pas votre téléphone en marchant et faites attention à la circulation.
+La position des stations provient de données publiques et reste approximative. Distances et durées sont des estimations.

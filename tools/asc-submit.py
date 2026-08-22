@@ -246,18 +246,108 @@ def ensure_set(token: str, localization_id: str, apply: bool) -> str | None:
     return request("POST", "/v1/appScreenshotSets", token, body)["data"]["id"]
 
 
+# --- 言語ごとの文面 ----------------------------------------------------------
+
+STORE_TEXT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "RailAngyerApp", "AppStore")
+
+# App Store Connect の欄と、リポジトリのファイル名の対応
+TEXT_FIELDS = {
+    "description": "description.txt",
+    "keywords": "keywords.txt",
+    "promotionalText": "promotional.txt",
+    "supportUrl": "support-url.txt",
+    "marketingUrl": "support-url.txt",
+    "whatsNew": "whats-new.txt",
+}
+
+
+def store_text(locale: str) -> dict[str, str]:
+    """`AppStore/<locale>/*.txt` を読む。**文面の正はリポジトリ側**"""
+    folder = os.path.join(STORE_TEXT_DIR, locale)
+    if not os.path.isdir(folder):
+        return {}
+    found = {}
+    for field, name in TEXT_FIELDS.items():
+        path = os.path.join(folder, name)
+        if os.path.exists(path):
+            found[field] = open(path, encoding="utf-8").read().strip()
+    return found
+
+
+def push_localizations(token: str, app: str, apply: bool) -> None:
+    """`AppStore/` にある言語ぶんのロケールを作り、文面を入れる。
+    **すでにある言語は文面だけ入れ直す**（消して作り直さない）"""
+    version = editable_version(token, app)
+    existing = {loc["attributes"]["locale"]: loc["id"]
+                for loc in localizations(token, version["id"])}
+    wanted = sorted(name for name in os.listdir(STORE_TEXT_DIR)
+                    if os.path.isdir(os.path.join(STORE_TEXT_DIR, name))
+                    and store_text(name).get("description"))
+
+    print(f"リポジトリにある言語: {' '.join(wanted)}")
+    print(f"App Store にある言語: {' '.join(sorted(existing)) or 'なし'}")
+
+    for locale in wanted:
+        texts = store_text(locale)
+        # **初回リリースではリリースノートを送れない**（欄そのものが編集できない）
+        if attributes_reject_whats_new(token, version):
+            texts.pop("whatsNew", None)
+
+        if locale in existing:
+            print(f"[{locale}] 文面を入れ直す（{len(texts)}項目）")
+            if apply:
+                request("PATCH", f"/v1/appStoreVersionLocalizations/{existing[locale]}",
+                        token, {"data": {"type": "appStoreVersionLocalizations",
+                                         "id": existing[locale], "attributes": texts}})
+        else:
+            print(f"[{locale}] **新しく作る**（{len(texts)}項目）")
+            if apply:
+                body = {"data": {"type": "appStoreVersionLocalizations",
+                                 "attributes": {**texts, "locale": locale},
+                                 "relationships": {"appStoreVersion": {
+                                     "data": {"type": "appStoreVersions",
+                                              "id": version["id"]}}}}}
+                request("POST", "/v1/appStoreVersionLocalizations", token, body)
+
+    if not apply:
+        print("\n（--yes を付けると実際に作って入れます）")
+
+
+def attributes_reject_whats_new(token: str, version: dict) -> bool:
+    """初回リリースかどうか。まだ公開されたことが無ければリリースノートは送れない"""
+    return version["attributes"].get("appVersionState") == "PREPARE_FOR_SUBMISSION" \
+        and version["attributes"].get("versionString", "").startswith("1.0")
+
+
+def images_in(directory: str) -> list[str]:
+    return sorted(f for f in os.listdir(directory)
+                  if f.lower().endswith((".png", ".jpg", ".jpeg")))
+
+
 def upload_screenshots(token: str, app: str, directory: str, apply: bool) -> None:
-    files = sorted(f for f in os.listdir(directory)
-                   if f.lower().endswith((".png", ".jpg", ".jpeg")))
-    if not files:
+    """**言語ごとの入れ子があればそれを使う。**
+    `<dir>/ja/*.png` `<dir>/en/*.png` … の形なら、それぞれの言語へ入れる。
+    直下に画像が置いてあるだけなら、全部の言語に同じものを入れる（従来どおり）"""
+    by_locale = {name: os.path.join(directory, name)
+                 for name in sorted(os.listdir(directory))
+                 if os.path.isdir(os.path.join(directory, name))
+                 and images_in(os.path.join(directory, name))}
+    shared = images_in(directory)
+    if not by_locale and not shared:
         raise SystemExit(f"画像がありません: {directory}")
-    if len(files) > 10:
-        raise SystemExit(f"1つの枠に入れられるのは10枚までです（{len(files)}枚あります）")
 
     version = editable_version(token, app)
     for localization in localizations(token, version["id"]):
         locale = localization["attributes"]["locale"]
-        print(f"[{locale}] {len(files)}枚")
+        source = by_locale.get(locale, directory if shared else None)
+        if source is None:
+            print(f"[{locale}] この言語の絵がありません（{directory}/{locale} を探しました）")
+            continue
+        files = images_in(source)
+        if len(files) > 10:
+            raise SystemExit(f"1つの枠に入れられるのは10枚までです（{locale} に{len(files)}枚）")
+        print(f"[{locale}] {len(files)}枚　←　{source}")
         set_id = ensure_set(token, localization["id"], apply)
 
         if set_id:
@@ -268,7 +358,7 @@ def upload_screenshots(token: str, app: str, directory: str, apply: bool) -> Non
                 print(f"  消す: {name}")
 
         for name in files:
-            path = os.path.join(directory, name)
+            path = os.path.join(source, name)
             payload = open(path, "rb").read()
             print(f"  入れる: {name}（{len(payload) // 1024}KB）")
             if not apply or not set_id:
@@ -352,6 +442,8 @@ def submit(token: str, app: str, apply: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="App Store の審査提出まわり")
     parser.add_argument("--show", action="store_true", help="足りないものを並べる")
+    parser.add_argument("--localizations", action="store_true",
+                        help="AppStore/<言語>/ の文面でロケールを作る・入れ直す")
     parser.add_argument("--screenshots", metavar="DIR", help="スクリーンショットを入れ替える")
     parser.add_argument("--submit", action="store_true", help="審査へ出す")
     parser.add_argument("--yes", action="store_true",
@@ -362,7 +454,9 @@ def main() -> None:
     token = asc.make_token(*asc.find_key())
     app = app_id(token)
 
-    if args.screenshots:
+    if args.localizations:
+        push_localizations(token, app, args.yes)
+    elif args.screenshots:
         upload_screenshots(token, app, args.screenshots, args.yes)
     elif args.submit:
         submit(token, app, args.yes)

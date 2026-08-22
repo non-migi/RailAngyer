@@ -1,0 +1,4 @@
+Notre première version.
+
+Le dé décide de la destination et vous marchez vraiment de station en station.
+14 parcours au Japon et à l'étranger.
