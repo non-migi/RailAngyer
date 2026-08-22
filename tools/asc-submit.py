@@ -176,6 +176,15 @@ def show(token: str, app: str) -> None:
                             f"（{SCREENSHOT_SIZE[0]}×{SCREENSHOT_SIZE[1]}）を1枚以上入れる"
                             "（--screenshots <dir>）")
 
+    # **「コンテンツ配信権」が空だと提出できない。** App Store Connect は
+    # 何が足りないかを言わず「バージョンが有効な状態でない」としか返さないので、
+    # 見落とすと原因探しに時間を取られる
+    rights = get(f"/v1/apps/{app}", token).get("data", {}) \
+        .get("attributes", {}).get("contentRightsDeclaration")
+    print(f"コンテンツ配信権: {rights or '**未回答**'}")
+    if not rights:
+        blockers.append("コンテンツ配信権に答える（App情報 → コンテンツ配信権）")
+
     info = get(f"/v1/apps/{app}/appInfos", token).get("data", [])
     if info:
         rating = get(f"/v1/appInfos/{info[0]['id']}/ageRatingDeclaration",
