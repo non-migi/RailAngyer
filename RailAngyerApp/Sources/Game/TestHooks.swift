@@ -45,6 +45,16 @@ enum TestHooks {
         ProcessInfo.processInfo.environment["RAILANGYER_SAMPLE_ROOM"] == "1"
     }
 
+    /// 歩いた記録を、もっともらしい時刻で仕込んで起動する
+    /// （例: `RAILANGYER_SAMPLE_JOURNEY=1`）。
+    ///
+    /// **ストアのスクリーンショット用。** その場で2ターン遊ばせると、
+    /// 実時間で数えるため「27秒」のような記録がそのままストアに並ぶ。
+    /// 時刻を遡らせた記録を先に置いて、歩いてきたところから撮る
+    static var seedsSampleJourney: Bool {
+        ProcessInfo.processInfo.environment["RAILANGYER_SAMPLE_JOURNEY"] == "1"
+    }
+
     /// 起動時に進行記録を消す（例: `RAILANGYER_RESET=1`）。
     /// 中断・復帰のテストでは、**保存を効かせたまま**初期状態から始める必要があるため、
     /// メモリ上の起動ではなくこちらを使う

@@ -19,6 +19,9 @@ final class StoreScreenshotTests: XCTestCase {
         // 「みんなで歩く」ところが写らない
         app.launchEnvironment["RAILANGYER_SAMPLE_ROOM"] = "1"
         app.launchEnvironment["RAILANGYER_SAMPLE_MISSIONS"] = "1"
+        // **その場で遊ばせない。** 実時間で数えるので「27秒」の記録が
+        // そのままストアに並んでいた。時刻を遡らせた記録を仕込んでから撮る
+        app.launchEnvironment["RAILANGYER_SAMPLE_JOURNEY"] = "1"
         app.launchEnvironment["RAILANGYER_NO_NOTIF_PROMPT"] = "1"
         // 初回の「遊び方」がホームを覆う。撮るときは邪魔なので出さない
         app.launchEnvironment["RAILANGYER_IN_MEMORY"] = "1"
@@ -40,36 +43,21 @@ final class StoreScreenshotTests: XCTestCase {
     func testShootsStoreScreenshots() {
         app.launch()
 
+        // ホームは仕込んだ記録で「6駅・52分・次の予定あり」の顔になっている
         let start = app.buttons["startJourney"]
         XCTAssertTrue(start.waitForExistence(timeout: 30), "ホームが出ていない")
-        // 初回案内が残っていたら閉じる（環境変数で出ない想定だが、念のため）
         closeSheet()
         XCTAssertTrue(start.waitForExistence(timeout: 5), "ホームが出ていない")
+        shoot("01-home")
 
-        start.tap()
-        // 予定があれば選ぶ画面が挟まる。出たらそのまま始める
-        let pickPlan = app.buttons["いまの設定のまま始める"]
-        if pickPlan.waitForExistence(timeout: 3) { pickPlan.tap() }
-
+        // 盤面（「旅」のタブ）
+        app.tabBars.buttons.element(boundBy: 1).tap()
         XCTAssertTrue(app.buttons["rollDice"].waitForExistence(timeout: 20), "盤面が出ていない")
-
-        // **数字が 0 のままの画面は撮らない。** ストアに並ぶ絵で
-        // 「0駅・0秒・記録なし」が続くと、動いていないアプリに見える。
-        // 実際に何駅か歩いてから撮る
-        startFromFirstStation()
-        playOneTurn()
-        playOneTurn()
-
         shoot("02-board")
 
         app.buttons["journeyMissions"].firstMatch.tap()
         if app.navigationBars.firstMatch.waitForExistence(timeout: 5) { shoot("03-missions") }
         closeSheet()
-
-        // **ふりかえりは盤面にしか無い。** 歩いている最中の全画面から直接は開けないので、
-        // いったん盤面へ戻る
-        let toBoard = app.buttons["minimizeTurn"]
-        if toBoard.waitForExistence(timeout: 3) { toBoard.tap() }
 
         let summary = app.buttons["openSummary"]
         if summary.waitForExistence(timeout: 8) {
@@ -77,11 +65,6 @@ final class StoreScreenshotTests: XCTestCase {
             if app.navigationBars.firstMatch.waitForExistence(timeout: 8) { shoot("04-summary") }
             closeSheet()
         }
-
-        // **ホームは最後に撮る。** 歩く前だと「0駅・0秒・記録なし」しか写らない。
-        // 歩いたあとなら、現在地も時間も記録も入った顔になる
-        app.tabBars.buttons.element(boundBy: 0).tap()
-        if start.waitForExistence(timeout: 8) { shoot("01-home") }
     }
 
     /// スタート駅に着いたことにする（1駅目として数える）

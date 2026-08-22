@@ -52,7 +52,17 @@ final class GameSessionStore {
             if TestHooks.seedsSampleRoom {
                 try MasterSeeder.seedSampleMembersIfNeeded(context, room: room)
             }
-            try MasterSeeder.removeBundledSampleMissions(context, room: room)
+            // **見本を入れたときは消さない。** `removeBundledSampleMissions` が
+            // 消す対象は `seedSampleMissionsIfNeeded` が入れるものとまったく同じで、
+            // 続けて呼ぶと入れた直後に消えていた（見本のお題が画面に出ないまま
+            // ストアの絵を撮っていた）
+            if !sampleMissions {
+                try MasterSeeder.removeBundledSampleMissions(context, room: room)
+            }
+            // ストアの絵を撮るときだけ、歩いた記録を時刻ごと仕込む
+            if TestHooks.seedsSampleJourney {
+                try MasterSeeder.seedSampleJourneyIfNeeded(context, room: room)
+            }
             self.room = room
             repairDanglingReferences()
             reloadActiveRest()

@@ -126,6 +126,90 @@ enum MasterSeeder {
         return seeded
     }
 
+    /// 歩いた記録と、次の予定を、もっともらしい時刻で仕込む。
+    ///
+    /// **ストアのスクリーンショット用**（`TestHooks.seedsSampleJourney`）。
+    /// その場で2ターン遊ばせると実時間で数えるため「27秒」のような記録が
+    /// そのままストアに並ぶ。時刻を遡らせた記録を先に置いておく。
+    ///
+    /// 通常の起動では環境変数が無いので呼ばれない。
+    @discardableResult
+    static func seedSampleJourneyIfNeeded(_ context: ModelContext,
+                                          room: MissionSet) throws -> Bool {
+        guard room.turns.isEmpty else { return false }
+        let stations = (room.course?.stations ?? []).sorted { $0.orderNo < $1.orderNo }
+        guard stations.count >= 7,
+              let me = room.members.first(where: { $0.isMe }) ?? room.members.first
+        else { return false }
+
+        // 52分前に歩き出したことにする。**実時間で数えさせない**
+        let start = Date().addingTimeInterval(-52 * 60)
+
+        func visit(_ station: Station, kind: VisitKind, at when: Date,
+                   turn: Turn?) {
+            let record = Visit(kind: kind)
+            record.arrivedAt = when
+            record.station = station
+            record.missionSet = room
+            record.turn = turn
+            context.insert(record)
+        }
+
+        // 始点の記録だけはターンに属さない
+        visit(stations[0], kind: .landing, at: start, turn: nil)
+
+        // (出目, 着いた駅の番号, 振った時刻, 着いた時刻, 終えた時刻) を分で
+        let plan: [(dice: Int, landing: Int, rolled: Double, arrived: Double, done: Double)] = [
+            (3, 4, 0, 22, 26),
+            (2, 6, 26, 48, 52),
+        ]
+
+        for (index, step) in plan.enumerated() {
+            let turn = Turn(turnNo: index + 1, diceValue: step.dice)
+            turn.rolledAt = start.addingTimeInterval(step.rolled * 60)
+            turn.arrivedAt = start.addingTimeInterval(step.arrived * 60)
+            turn.completedAt = start.addingTimeInterval(step.done * 60)
+            turn.missionDone = true
+            turn.missionSet = room
+            turn.fromStation = stations[step.landing - step.dice - 1]
+            turn.landingStation = stations[step.landing - 1]
+            turn.endStation = stations[step.landing - 1]
+            turn.selectedMission = room.missions.first { $0.station?.orderNo == step.landing }
+            context.insert(turn)
+
+            // 通り道の駅も1駅ずつ訪れる。着地までを等間隔に置く
+            let walked = step.arrived - step.rolled
+            for offset in 1...step.dice {
+                let station = stations[step.landing - step.dice + offset - 1]
+                let when = start.addingTimeInterval(
+                    (step.rolled + walked * Double(offset) / Double(step.dice)) * 60)
+                visit(station, kind: offset == step.dice ? .landing : .passing,
+                      at: when, turn: turn)
+            }
+        }
+
+        // 「次の予定」が空だと、人に見せる絵で「ありません」と出てしまう。
+        // **予定はルームにぶら下がらず、まとめて引く**（`reloadSchedules`）
+        let existing = (try? context.fetch(FetchDescriptor<Schedule>())) ?? []
+        if existing.isEmpty {
+            let when = Calendar(identifier: .gregorian)
+                .date(bySettingHour: 10, minute: 0, second: 0,
+                      of: Date().addingTimeInterval(3 * 24 * 60 * 60)) ?? Date()
+            let schedule = Schedule(title: "\(room.course?.name ?? "南北線")を歩く",
+                                    startAt: when,
+                                    meetPlace: "\(stations[0].name)駅 改札前")
+            schedule.courseName = room.course?.name ?? ""
+            schedule.startOrder = stations[0].orderNo
+            schedule.goalOrder = stations[min(15, stations.count) - 1].orderNo
+            schedule.createdById = me.id
+            schedule.missionSet = room
+            context.insert(schedule)
+        }
+
+        try context.save()
+        return true
+    }
+
     /// フェーズ1用の仮ミッション。
     /// 本来はメンバーが自分で書くもの（SC-12）だが、フェーズ1では固定データでよい
     /// （04_ロードマップ.md「作らないもの」）。効果の動作確認を兼ねる。
