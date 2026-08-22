@@ -1,0 +1,47 @@
+{
+  "_note": "ストアのスクリーンショットに載せる言葉。画面ごと・言語ごとに [見出し, 補足]。絵には焼き込まず、tools/make-slides.swift が合成のときに本物の文字として描く",
+  "01-home": {
+    "ja":      ["サイコロを振って駅を歩く", "友だちと同じコマを進める、徒歩すごろく"],
+    "en-US":   ["Roll the dice, walk to the next station", "A board game you play on foot, with friends"],
+    "de-DE":   ["Würfeln und zur nächsten Station laufen", "Ein Brettspiel, das ihr zu Fuß spielt"],
+    "es-ES":   ["Tira el dado y camina hasta la estación", "Un juego de mesa que se juega andando"],
+    "fr-FR":   ["Lancez le dé, marchez jusqu'à la gare", "Un jeu de plateau qui se joue à pied"],
+    "hi":      ["पासा फेंकें, अगले स्टेशन तक चलें", "दोस्तों के साथ पैदल खेला जाने वाला बोर्ड गेम"],
+    "ko":      ["주사위를 굴려 역까지 걷기", "친구와 함께 걸으며 즐기는 보드게임"],
+    "ru":      ["Бросьте кубик и идите до станции", "Настольная игра, в которую играют пешком"],
+    "zh-Hans": ["掷骰子，走到下一站", "和朋友一起用双脚玩的桌游"]
+  },
+  "02-board": {
+    "ja":      ["歩いた道のりが地図に残る", "通った駅も、撮った写真も1枚の地図に"],
+    "en-US":   ["Your route stays on the map", "Every station you passed, every photo you took"],
+    "de-DE":   ["Euer Weg bleibt auf der Karte", "Jede Station, jedes Foto an einem Ort"],
+    "es-ES":   ["Tu recorrido queda en el mapa", "Cada estación y cada foto en un solo mapa"],
+    "fr-FR":   ["Votre parcours reste sur la carte", "Chaque gare traversée, chaque photo prise"],
+    "hi":      ["आपका रास्ता नक़्शे पर रहता है", "हर स्टेशन और हर तस्वीर एक ही नक़्शे पर"],
+    "ko":      ["걸어온 길이 지도에 남습니다", "지나온 역도, 찍은 사진도 한 장의 지도에"],
+    "ru":      ["Ваш путь остаётся на карте", "Каждая станция и каждое фото на одной карте"],
+    "zh-Hans": ["走过的路留在地图上", "经过的车站和拍下的照片，都在同一张地图"]
+  },
+  "03-missions": {
+    "ja":      ["駅ごとの「お題」をこなす", "みんなで書いて、着いた駅で引く"],
+    "en-US":   ["Take on a challenge at each station", "Everyone writes them; you draw one on arrival"],
+    "de-DE":   ["An jeder Station wartet eine Aufgabe", "Alle schreiben mit, gezogen wird bei der Ankunft"],
+    "es-ES":   ["Un reto en cada estación", "Los escribís entre todos y se sortea al llegar"],
+    "fr-FR":   ["Un défi à chaque gare", "Chacun les écrit, on en tire un à l'arrivée"],
+    "hi":      ["हर स्टेशन पर एक चुनौती", "सब मिलकर लिखें, पहुँचने पर एक निकले"],
+    "ko":      ["역마다 주어지는 미션", "다 같이 적고, 도착한 역에서 뽑습니다"],
+    "ru":      ["На каждой станции — задание", "Их пишут все, а вытягивается одно по прибытии"],
+    "zh-Hans": ["每一站都有一个任务", "大家一起写，抵达时抽出一个"]
+  },
+  "04-summary": {
+    "ja":      ["歩いた記録をふりかえる", "距離・時間・ペースをまとめて共有"],
+    "en-US":   ["Look back on the walk", "Distance, time and pace, ready to share"],
+    "de-DE":   ["Blickt auf die Tour zurück", "Strecke, Zeit und Tempo zum Teilen"],
+    "es-ES":   ["Revisa la caminata", "Distancia, tiempo y ritmo, listos para compartir"],
+    "fr-FR":   ["Revoyez votre marche", "Distance, temps et allure, prêts à partager"],
+    "hi":      ["अपनी सैर पर एक नज़र", "दूरी, समय और रफ़्तार — साझा करने को तैयार"],
+    "ko":      ["걸어온 여정을 돌아보기", "거리·시간·페이스를 한 번에 공유"],
+    "ru":      ["Посмотрите на пройденный путь", "Расстояние, время и темп — можно поделиться"],
+    "zh-Hans": ["回顾这趟步行", "距离、时间与配速，随时分享"]
+  }
+}
