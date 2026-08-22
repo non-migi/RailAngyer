@@ -172,7 +172,8 @@ def show(token: str, app: str) -> None:
                 found = True
         if not found:
             print(f"  スクリーンショット[{DISPLAY_TYPE}]: **なし**")
-            blockers.append(f"{locale} に {DISPLAY_TYPE}（1320×2868）を1枚以上入れる"
+            blockers.append(f"{locale} に {DISPLAY_TYPE}"
+                            f"（{SCREENSHOT_SIZE[0]}×{SCREENSHOT_SIZE[1]}）を1枚以上入れる"
                             "（--screenshots <dir>）")
 
     info = get(f"/v1/apps/{app}/appInfos", token).get("data", [])
@@ -251,6 +252,28 @@ def ensure_set(token: str, localization_id: str, apply: bool) -> str | None:
 STORE_TEXT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                               "RailAngyerApp", "AppStore")
 
+# **App Store Connect の言語コードは、アプリの中の呼び名と少し違う。**
+# 地域まで書かないと 409 で「The language specified is not listed for localization」と返る
+# （`de` ではなく `de-DE`。`ja` `ko` `ru` `hi` `zh-Hans` はそのままで通る）。
+# リポジトリのフォルダ名はアプリ側（`AppLanguage`）に合わせてあるので、送るときに直す
+ASC_LOCALE = {
+    "de": "de-DE", "en": "en-US", "es": "es-ES", "fr": "fr-FR",
+    "nl": "nl-NL", "pt": "pt-BR", "it": "it", "zh-Hant": "zh-Hant",
+}
+
+
+def asc_locale(name: str) -> str:
+    return ASC_LOCALE.get(name, name)
+
+
+def repo_locale(name: str) -> str:
+    """App Store 側のコードから、リポジトリのフォルダ名へ戻す"""
+    for short, full in ASC_LOCALE.items():
+        if full == name:
+            return short
+    return name
+
+
 # App Store Connect の欄と、リポジトリのファイル名の対応
 TEXT_FIELDS = {
     "description": "description.txt",
@@ -288,30 +311,41 @@ def push_localizations(token: str, app: str, apply: bool) -> None:
     print(f"リポジトリにある言語: {' '.join(wanted)}")
     print(f"App Store にある言語: {' '.join(sorted(existing)) or 'なし'}")
 
-    for locale in wanted:
-        texts = store_text(locale)
+    failed: list[str] = []
+    for folder in wanted:
+        locale = asc_locale(folder)
+        texts = store_text(folder)
         # **初回リリースではリリースノートを送れない**（欄そのものが編集できない）
         if attributes_reject_whats_new(token, version):
             texts.pop("whatsNew", None)
 
-        if locale in existing:
-            print(f"[{locale}] 文面を入れ直す（{len(texts)}項目）")
-            if apply:
-                request("PATCH", f"/v1/appStoreVersionLocalizations/{existing[locale]}",
-                        token, {"data": {"type": "appStoreVersionLocalizations",
-                                         "id": existing[locale], "attributes": texts}})
-        else:
-            print(f"[{locale}] **新しく作る**（{len(texts)}項目）")
-            if apply:
-                body = {"data": {"type": "appStoreVersionLocalizations",
-                                 "attributes": {**texts, "locale": locale},
-                                 "relationships": {"appStoreVersion": {
-                                     "data": {"type": "appStoreVersions",
-                                              "id": version["id"]}}}}}
-                request("POST", "/v1/appStoreVersionLocalizations", token, body)
+        label = locale if locale == folder else f"{folder}→{locale}"
+        # **1言語が転んでも残りは進める。** 対応していない言語が混じっていても、
+        # そこで止まると入った言語と入らない言語が混ざって分かりづらくなる
+        try:
+            if locale in existing:
+                print(f"[{label}] 文面を入れ直す（{len(texts)}項目）")
+                if apply:
+                    request("PATCH", f"/v1/appStoreVersionLocalizations/{existing[locale]}",
+                            token, {"data": {"type": "appStoreVersionLocalizations",
+                                             "id": existing[locale], "attributes": texts}})
+            else:
+                print(f"[{label}] **新しく作る**（{len(texts)}項目）")
+                if apply:
+                    body = {"data": {"type": "appStoreVersionLocalizations",
+                                     "attributes": {**texts, "locale": locale},
+                                     "relationships": {"appStoreVersion": {
+                                         "data": {"type": "appStoreVersions",
+                                                  "id": version["id"]}}}}}
+                    request("POST", "/v1/appStoreVersionLocalizations", token, body)
+        except SystemExit as error:
+            print(f"  ⚠️ {locale} は入りませんでした: {str(error).splitlines()[-1]}")
+            failed.append(locale)
 
     if not apply:
         print("\n（--yes を付けると実際に作って入れます）")
+    elif failed:
+        raise SystemExit(f"\n入らなかった言語: {' '.join(failed)}")
 
 
 def attributes_reject_whats_new(token: str, version: dict) -> bool:
@@ -340,9 +374,12 @@ def upload_screenshots(token: str, app: str, directory: str, apply: bool) -> Non
     version = editable_version(token, app)
     for localization in localizations(token, version["id"]):
         locale = localization["attributes"]["locale"]
-        source = by_locale.get(locale, directory if shared else None)
+        # フォルダ名はアプリ側の呼び名（`de`）、App Store 側は `de-DE`。どちらでも拾う
+        source = (by_locale.get(locale) or by_locale.get(repo_locale(locale))
+                  or (directory if shared else None))
         if source is None:
-            print(f"[{locale}] この言語の絵がありません（{directory}/{locale} を探しました）")
+            print(f"[{locale}] この言語の絵がありません"
+                  f"（{directory}/{repo_locale(locale)} を探しました）")
             continue
         files = images_in(source)
         if len(files) > 10:
