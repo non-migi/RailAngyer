@@ -75,9 +75,26 @@ private struct LaunchLoadingView: View {
                     .ignoresSafeArea()
                     .accessibilityHidden(true)
 
-                // **文字を絵に負けさせない。** 下側を落として白文字を読ませる
-                LinearGradient(colors: [.black.opacity(0.05), .black.opacity(0.45)],
-                               startPoint: .top, endPoint: .bottom)
+                // **文字を絵に負けさせない。** 空が明るいと白文字がそのまま消える。
+                // 全体を一段落としたうえで、中ほど（マスコットと題字のあたり）を濃くする
+                Color.black.opacity(0.22).ignoresSafeArea()
+                LinearGradient(stops: [
+                    .init(color: .black.opacity(0.0),  location: 0.10),
+                    .init(color: .black.opacity(0.34), location: 0.42),
+                    .init(color: .black.opacity(0.30), location: 0.60),
+                    .init(color: .black.opacity(0.0),  location: 0.85),
+                ], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+
+                // **ネイティブ起動画面との段差を埋める。** 先に出るのは
+                // `LaunchBackground`（#357F55）の一色で、そこから淡い空へ
+                // いきなり変わると画面が飛んで見える。上端だけ地色に寄せる
+                LinearGradient(stops: [
+                    .init(color: Color(red: 0.208, green: 0.498, blue: 0.333).opacity(0.9),
+                          location: 0.0),
+                    .init(color: Color(red: 0.208, green: 0.498, blue: 0.333).opacity(0.0),
+                          location: 0.26),
+                ], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
             }
 

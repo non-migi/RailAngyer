@@ -1,0 +1,10 @@
+{
+  "model": "nai-diffusion-5-full",
+  "prompt": "wide view of a small local station platform, rails curving away, clear sky, trees and low houses beyond the fence, invitingly empty, anime background art, no humans, soft cel shading, clean lineart, warm natural light, gentle color palette, railway, detailed scenery",
+  "undesired": "people, person, character, text, letters, watermark, signature, logo, ui, frame, border, 3d render, photo, blurry, lowres",
+  "seed": 370666666,
+  "steps": 28,
+  "sampler": "k_euler_ancestral",
+  "size": "1216x832",
+  "note": "遊び方の見出し。右下にマスコットを重ねるので空けておく"
+}

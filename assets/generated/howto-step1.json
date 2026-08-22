@@ -1,0 +1,10 @@
+{
+  "model": "nai-diffusion-5-full",
+  "prompt": "elevated view of railway tracks branching into several routes, map-like composition, daylight, anime background art, no humans, soft cel shading, clean lineart, warm natural light, gentle color palette, railway, detailed scenery",
+  "undesired": "people, person, character, text, letters, watermark, signature, logo, ui, frame, border, 3d render, photo, blurry, lowres",
+  "seed": 290723289,
+  "steps": 28,
+  "sampler": "k_euler_ancestral",
+  "size": "768x512",
+  "note": "1 コースと区間を決める"
+}

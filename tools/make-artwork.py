@@ -134,27 +134,95 @@ def seed_of(name: str) -> int:
     return total
 
 
+# **ここを超えると Anlas（月ごとの持ち分）を食い始める。**
+# Opus は「1枚ずつ・元画像なし・1024×1024 以下・28ステップ以下」なら Anlas を使わない。
+# ただし V5 だけは別に使用量の上限があり、そこを超えると条件内でも Anlas 払いになる
+FREE_PIXELS = 1024 * 1024
+FREE_STEPS = 28
+# 実際に使う手数。上の上限と見比べる
+STEPS = 28
+
+
+def check_account(verbose: bool = True) -> dict:
+    """いまの契約と、残っている持ち分を見る。**生成の前後で見比べられる**"""
+    request = urllib.request.Request(
+        "https://image.novelai.net/user/subscription",
+        headers={"Authorization": f"Bearer {token()}",
+                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                               "AppleWebKit/537.36 (KHTML, like Gecko) "
+                               "Chrome/140.0.0.0 Safari/537.36"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        info = json.loads(response.read())
+
+    if verbose:
+        tiers = {0: "無料", 1: "Tablet", 2: "Scroll", 3: "Opus"}
+        left = info.get("trainingStepsLeft", {})
+        anlas = left.get("fixedTrainingStepsLeft", 0) + left.get("purchasedTrainingSteps", 0)
+        usage = info.get("usage", {})
+        print(f"契約: {tiers.get(info.get('tier'), info.get('tier'))}"
+              f"{'（有効）' if info.get('active') else '（切れています）'}")
+        print(f"Anlas: {anlas}（減っていなければ、生成に費用はかかっていません）")
+        if "percent" in usage:
+            print(f"V5 の使い残し: {usage['percent']}%")
+    return info
+
+
 def generate(name: str, model: str) -> str:
     cut = CUTS[name]
     width, height = cut["size"]
     seed = seed_of(name)
-    body = {
-        "input": f"{cut['prompt']}, {STYLE}",
-        "model": model,
-        "action": "generate",
-        "parameters": {
-            "params_version": 3,
-            "width": width, "height": height,
-            "scale": 5.5, "sampler": "k_euler_ancestral", "steps": 28,
-            "n_samples": 1, "seed": seed,
-            "negative_prompt": UNDESIRED,
-            "qualityToggle": True,
-        },
+
+    # **黙って課金の側へ入らないようにする。** 大きさや手数を増やしたくなったとき、
+    # 気づかないまま Anlas を食う設定になっていた、という事故を防ぐ
+    if width * height > FREE_PIXELS or STEPS > FREE_STEPS:
+        sys.exit(f"{name} は無料の範囲を超えます（{width}×{height}）。\n"
+                 f"Opus で Anlas を使わずに済むのは {FREE_PIXELS} ピクセル以下・"
+                 f"{FREE_STEPS} ステップ以下・1枚ずつのときだけです。")
+    prompt = f"{cut['prompt']}, {STYLE}"
+    parameters = {
+        "params_version": 3,
+        "width": width, "height": height,
+        "scale": 5.5, "sampler": "k_euler_ancestral", "steps": STEPS,
+        "n_samples": 1, "seed": seed,
+        "negative_prompt": UNDESIRED,
+        "qualityToggle": True,
+        "ucPreset": 0,
+        "noise_schedule": "karras",
     }
+
+    # **V4 以降はプロンプトを別の形でも渡さないと 500 が返る。**
+    # `input` と `negative_prompt` だけだと、モデル名が正しくても
+    # `{"statusCode":500,"message":"Internal Server Error"}` としか言われない
+    # （V3 は同じ送り方で通るので、モデル名のせいだと勘違いしやすい）。
+    # `char_captions` はキャラごとの指定で、風景しか作らないので空でよい
+    if model.startswith(("nai-diffusion-4", "nai-diffusion-5")):
+        parameters.update({
+            "use_coords": False,
+            "legacy": False,
+            "legacy_v3_extend": False,
+            "characterPrompts": [],
+            "v4_prompt": {"caption": {"base_caption": prompt, "char_captions": []},
+                          "use_coords": False, "use_order": True},
+            "v4_negative_prompt": {"caption": {"base_caption": UNDESIRED,
+                                               "char_captions": []},
+                                   "legacy_uc": False},
+        })
+
+    body = {"input": prompt, "model": model, "action": "generate",
+            "parameters": parameters}
+    # **素の Python の名乗りは Cloudflare が弾く**（403 `error code: 1010`。
+    # これは NovelAI ではなく手前の Cloudflare の返事で、本文も1行しか返らない）。
+    # ブラウザと同じ頭を付けて通す
     request = urllib.request.Request(
         API, data=json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {token()}",
-                 "Content-Type": "application/json"},
+                 "Content-Type": "application/json",
+                 "Accept": "*/*",
+                 "Origin": "https://novelai.net",
+                 "Referer": "https://novelai.net/",
+                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                               "AppleWebKit/537.36 (KHTML, like Gecko) "
+                               "Chrome/140.0.0.0 Safari/537.36"},
         method="POST")
 
     print(f"[{name}] {width}×{height} seed={seed} … 生成中")
@@ -176,7 +244,7 @@ def generate(name: str, model: str) -> str:
         open(out, "wb").write(archive.read(first))
 
     json.dump({"model": model, "prompt": body["input"], "undesired": UNDESIRED,
-               "seed": seed, "steps": 28, "sampler": "k_euler_ancestral",
+               "seed": seed, "steps": STEPS, "sampler": "k_euler_ancestral",
                "size": f"{width}x{height}", "note": cut["note"]},
               open(os.path.join(GENERATED_DIR, f"{name}.json"), "w",
                    encoding="utf-8"),
@@ -201,8 +269,13 @@ def imageset(name: str, entries: list[dict]) -> str:
     return folder
 
 
-def install_scene(source: str, name: str, dark_source: str | None = None) -> None:
-    """風景を1枚（＋ダーク用）入れる。**不透明なので JPEG で軽くする**"""
+def install_scene(source: str, name: str, dark_source: str | None = None,
+                  max_width: int | None = None) -> None:
+    """風景を1枚（＋ダーク用）入れる。**不透明なので JPEG で軽くする**
+
+    `max_width` を渡すと横幅をそこまで縮める。**遊ぶ順番の小さな絵は
+    28ポイントでしか出ない**ので、生成したままの 768×512 を積むと
+    開いた瞬間に展開されるだけ無駄になる"""
     folder = os.path.join(CATALOG, f"{name}.imageset")
     os.makedirs(folder, exist_ok=True)
     entries = []
@@ -213,6 +286,8 @@ def install_scene(source: str, name: str, dark_source: str | None = None) -> Non
         out = os.path.join(folder, f"{name}{suffix}.jpg")
         run("sips", "-s", "format", "jpeg", "-s", "formatOptions", "85",
             path, "--out", out)
+        if max_width:
+            run("sips", "--resampleWidth", str(max_width), out)
         entry = {"filename": os.path.basename(out), "idiom": "universal",
                  "scale": "1x"}
         if appearance:
@@ -271,6 +346,24 @@ def install_icon(scene: str) -> None:
               open(os.path.join(folder, "Contents.json"), "w"), indent=2)
     print("  AppIcon.appiconset ← 通常・ダーク・色合いの3枚")
 
+    # **`BrandMark` はアイコンから作り直す。** これはネイティブの起動画面
+    # （`UILaunchScreen` の `UIImageName`）に中央で出る絵で、設定の
+    # アプリ情報にも 56×56 で出る。アイコンだけ変えるとここが取り残され、
+    # 「新しいアイコンを押したのに古い絵が一瞬出る」という食い違いになる
+    mark = os.path.join(CATALOG, "BrandMark.imageset")
+    os.makedirs(mark, exist_ok=True)
+    entries = []
+    for scale, size in ((1, 160), (2, 320), (3, 480)):
+        suffix = "" if scale == 1 else f"@{scale}x"
+        out = os.path.join(mark, f"BrandMark{suffix}.png")
+        run("sips", "-s", "format", "png", "-Z", str(size),
+            os.path.join(folder, "AppIcon-1024.png"), "--out", out)
+        entries.append({"filename": os.path.basename(out), "idiom": "universal",
+                        "scale": f"{scale}x"})
+    json.dump({"images": entries, "info": {"author": "xcode", "version": 1}},
+              open(os.path.join(mark, "Contents.json"), "w"), indent=2)
+    print("  BrandMark.imageset ← アイコンに合わせて作り直し（3倍まで）")
+
 
 def install(only: str | None) -> None:
     def have(name: str) -> str | None:
@@ -294,7 +387,8 @@ def install(only: str | None) -> None:
         path = have(name)
         if path and only in (None, "howto"):
             # howto-hero → HowToHero / howto-step1 → HowToStep1
-            install_scene(path, "HowTo" + name.removeprefix("howto-").capitalize())
+            install_scene(path, "HowTo" + name.removeprefix("howto-").capitalize(),
+                          max_width=1200 if name.endswith("hero") else 300)
 
 
 def main() -> None:
@@ -304,8 +398,14 @@ def main() -> None:
                         help="生成する（all で全部）")
     parser.add_argument("--install", nargs="?", const="", metavar="種類",
                         help="カタログへ入れる（icon / launch / howto）")
+    parser.add_argument("--account", action="store_true",
+                        help="契約と残りの持ち分を見る（費用がかかっていないか確かめる）")
     parser.add_argument("--model", default=MODEL, help=f"モデル名（既定 {MODEL}）")
     args = parser.parse_args()
+
+    if args.account:
+        check_account()
+        return
 
     if args.list:
         for name, cut in CUTS.items():

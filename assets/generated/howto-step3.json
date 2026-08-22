@@ -1,0 +1,10 @@
+{
+  "model": "nai-diffusion-5-full",
+  "prompt": "open plaza in front of a station ticket gate, paving stones, bright and open, no people, anime background art, no humans, soft cel shading, clean lineart, warm natural light, gentle color palette, railway, detailed scenery",
+  "undesired": "people, person, character, text, letters, watermark, signature, logo, ui, frame, border, 3d render, photo, blurry, lowres",
+  "seed": 290723291,
+  "steps": 28,
+  "sampler": "k_euler_ancestral",
+  "size": "768x512",
+  "note": "3 サイコロを振る（サイコロは画面側で重ねる）"
+}

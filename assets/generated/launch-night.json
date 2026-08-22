@@ -1,0 +1,10 @@
+{
+  "model": "nai-diffusion-5-full",
+  "prompt": "vertical composition, station platform at night, rails leading toward a deep blue starry sky, warm platform lights, quiet town lights in the distance, anime background art, no humans, soft cel shading, clean lineart, warm natural light, gentle color palette, railway, detailed scenery",
+  "undesired": "people, person, character, text, letters, watermark, signature, logo, ui, frame, border, 3d render, photo, blurry, lowres",
+  "seed": 2051072408,
+  "steps": 28,
+  "sampler": "k_euler_ancestral",
+  "size": "832x1216",
+  "note": "起動画面（ダーク）。launch-day と同じ構図で時間帯だけ変える"
+}

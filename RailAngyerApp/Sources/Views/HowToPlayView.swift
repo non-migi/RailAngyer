@@ -122,9 +122,12 @@ struct HowToPlayView: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(Artwork.exists(artwork) ? .white : Theme.line)
             }
-            .frame(width: 28, height: 28)
+            // **絵があるときは大きめに取る。** 28ポイントだと何の絵か分からず、
+            // ただの色の塊にしかならない
+            .frame(width: Artwork.exists(artwork) ? 44 : 28,
+                   height: Artwork.exists(artwork) ? 44 : 28)
             .clipShape(Artwork.exists(artwork)
-                       ? AnyShape(RoundedRectangle(cornerRadius: 7))
+                       ? AnyShape(RoundedRectangle(cornerRadius: 9))
                        : AnyShape(Circle()))
 
             VStack(alignment: .leading, spacing: 3) {
