@@ -41,6 +41,13 @@ CATALOG = os.path.join(ROOT, "RailAngyerApp", "Resources", "Assets.xcassets")
 MASCOT = os.path.join(ROOT, "assets", "walking-mascot-source.png")
 KEY_DIR = os.path.expanduser("~/private_keys")
 
+# **アイコンの絵柄は生成させない。** 笠の駱駝・紺の駅舎・紺の線路という
+# もとからのベクター絵をそのまま使い、地の緑だけを `selectivecolor` で動かす。
+# 値は「シアン マゼンタ イエロー 黒」で、黒を負にすると明るく薄くなる。
+# いまの値で地は #63BD82 → #448A5E（もとは #4BAA71 → #337B52）
+ICON_SOURCE = os.path.join(ROOT, "files", "assets", "AppIcon-1024-v1-green.png")
+ICON_GREEN = "-0.17 -0.08 0 -0.30"
+
 API = "https://image.novelai.net/ai/generate-image"
 
 # **モデル名は公式ドキュメントにまだ載っていない。** V5 は出たばかりで、
@@ -62,13 +69,6 @@ UNDESIRED = ("people, person, character, text, letters, watermark, signature, "
 # `size` は生成時の大きさ。NovelAI は 64 の倍数しか受け取らない。
 # `install` は取り込み先（後述の install_one が読む）
 CUTS = {
-    "icon-scene": {
-        "size": (1024, 1024),
-        "prompt": "railway tracks running across the foreground, distant town "
-                  "skyline at golden hour, wide open sky, small station building "
-                  "on the left, calm and inviting",
-        "note": "アプリアイコンの地。中央下にマスコットを重ねるので、そこは空けておく",
-    },
     "launch-day": {
         "size": (832, 1216),
         "prompt": "vertical composition, station platform seen from the end, "
@@ -297,7 +297,7 @@ def install_scene(source: str, name: str, dark_source: str | None = None,
     print(f"  {name}.imageset ← {len(entries)}枚")
 
 
-def install_icon(scene: str) -> None:
+def install_icon() -> None:
     """アイコンを3種類そろえる（通常・ダーク・色合い）。
 
     **通常は不透明でなければならない**（アルファがあると App Store が弾く）。
@@ -305,22 +305,14 @@ def install_icon(scene: str) -> None:
     folder = os.path.join(CATALOG, "AppIcon.appiconset")
     os.makedirs(folder, exist_ok=True)
 
-    # 通常: 風景の上にマスコットを重ねる。
+    # 通常: **絵柄はベクターのまま。地の緑だけを動かす。**
     #
-    # **重ねる前に下側を暗く落とす。** そうしないと縮めたとき駱駝が空に沈む。
-    # `drawbox` で四角く落とすと**そこに水平の継ぎ目が出る**ので、
-    # `geq` で下へ向かうなだらかな階調を作って重ねる（a は 0〜255）
-    run("ffmpeg", "-y", "-loglevel", "error", "-i", scene, "-i", MASCOT,
-        "-filter_complex",
-        "[0:v]scale=1024:1024,format=rgba[bg];"
-        "color=c=black:s=1024x1024,format=rgba,"
-        "geq=r=0:g=0:b=0:a='clip((Y-380)/644*105,0,105)'[shade];"
-        "[bg][shade]overlay[dim];"
-        "[1:v]scale=660:660[m];"
-        "[dim][m]overlay=x=(W-w)/2+30:y=H-h-120,format=rgb24",
-        # **`color` は際限なくフレームを作る。** 1枚で止めないと
-        # 「同じ名前で2つ以上書けない」と言われて落ちる
-        "-frames:v", "1",
+    # `selectivecolor` は緑の範囲だけに効くので、紺の線路・白い装束・
+    # 麦色の笠はそのまま残る。地だけ差し替える手も考えたが、
+    # **足元の線と地の緑がほぼ同じ色**（#348254 と #337B52）で、
+    # 抜くとあの線が消えてしまう。緑ごと動かせば差は保たれる
+    run("ffmpeg", "-y", "-loglevel", "error", "-i", ICON_SOURCE,
+        "-vf", f"selectivecolor=greens={ICON_GREEN}", "-frames:v", "1",
         os.path.join(folder, "AppIcon-1024.png"))
 
     # ダーク・色合い: マスコットだけを透過のまま。色合いはグレースケールにする
@@ -370,11 +362,8 @@ def install(only: str | None) -> None:
         path = os.path.join(GENERATED_DIR, f"{name}.png")
         return path if os.path.exists(path) else None
 
-    scene = have("icon-scene")
-    if scene and only in (None, "icon"):
-        install_icon(scene)
-    elif only in (None, "icon"):
-        print("  icon-scene がありません（--generate icon-scene で作れます）")
+    if only in (None, "icon"):
+        install_icon()
 
     day, night = have("launch-day"), have("launch-night")
     if day and only in (None, "launch"):

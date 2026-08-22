@@ -58,10 +58,10 @@ private struct LaunchLoadingView: View {
 
     var body: some View {
         ZStack {
-            // アイコンの地色に合わせる（#4CAB72 → #357F55）。
+            // アイコンの地色に合わせる（#63BD82 → #448A5E）。
             // **アイコンと起動画面がつながって見えるようにする**
-            LinearGradient(colors: [Color(red: 0.298, green: 0.671, blue: 0.447),
-                                    Color(red: 0.208, green: 0.498, blue: 0.333)],
+            LinearGradient(colors: [Color(red: 0.388, green: 0.741, blue: 0.510),
+                                    Color(red: 0.267, green: 0.541, blue: 0.369)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
 
@@ -87,12 +87,12 @@ private struct LaunchLoadingView: View {
                     .ignoresSafeArea()
 
                 // **ネイティブ起動画面との段差を埋める。** 先に出るのは
-                // `LaunchBackground`（#357F55）の一色で、そこから淡い空へ
+                // `LaunchBackground`（#448A5E）の一色で、そこから淡い空へ
                 // いきなり変わると画面が飛んで見える。上端だけ地色に寄せる
                 LinearGradient(stops: [
-                    .init(color: Color(red: 0.208, green: 0.498, blue: 0.333).opacity(0.9),
+                    .init(color: Color(red: 0.267, green: 0.541, blue: 0.369).opacity(0.9),
                           location: 0.0),
-                    .init(color: Color(red: 0.208, green: 0.498, blue: 0.333).opacity(0.0),
+                    .init(color: Color(red: 0.267, green: 0.541, blue: 0.369).opacity(0.0),
                           location: 0.26),
                 ], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
