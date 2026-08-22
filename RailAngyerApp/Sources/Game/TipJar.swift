@@ -36,9 +36,15 @@ final class TipJar {
     /// **並び順はここが正。金額は App Store Connect 側が正。**
     /// 少額と、しっかり出したい人ぶんの2段だけにしてある。
     /// 段を増やすほど「どれにしよう」で手が止まるので、迷わせない
+    ///
+    /// > ⚠️ **バンドルIDと揃えられない。** App内課金の製品IDに使えるのは
+    /// > 英数字・アンダースコア・ピリオドだけで、**ハイフンが入らない**
+    /// > （`com.non-migi.…` は 409 で弾かれる）。そのため別の形にしてある。
+    /// > 一度作った製品IDは変えられないので、ここを書き換えるときは
+    /// > App Store Connect 側に同じIDの商品を作り直すことになる
     static let productIDs = [
-        "com.non-migi.RailAngyerApp.tip300",
-        "com.non-migi.RailAngyerApp.tip2980"
+        "com.nonmigi.railangyer.tip300",
+        "com.nonmigi.railangyer.tip2980"
     ]
 
     private(set) var tiers: [Tier] = []

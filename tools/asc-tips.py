@@ -14,8 +14,11 @@
 
 作るもの（`TipJar.productIDs` と合わせること）
 ------------------------------------------------
-- `…tip300`  ¥300    コーヒー1杯ぶん
-- `…tip2980` ¥2,980  しっかり応援
+- `com.nonmigi.railangyer.tip300`  ¥300    コーヒー1杯ぶん
+- `com.nonmigi.railangyer.tip2980` ¥2,980  しっかり応援
+
+**製品IDはバンドルIDと揃えられない。** 使えるのは英数字・アンダースコア・
+ピリオドだけで、**ハイフンが入らない**（`com.non-migi.…` は 409 で弾かれる）。
 
 どちらも **Consumable（消耗型）**。機能は何も解放しないので復元の導線が要らず、
 何度でも応援できる（`TipJar.swift` の先頭に理由を書いてある）。
@@ -108,7 +111,7 @@ def show(token: str, app: str) -> None:
         print(f"    審査用の絵: {'あり' if shots else '**なし**（これが無いと審査に出せません）'}")
 
     missing = [name for name in TIPS
-               if f"com.non-migi.RailAngyerApp.{name}" not in found]
+               if f"com.nonmigi.railangyer.{name}" not in found]
     if missing:
         print(f"\n足りない商品: {' '.join(missing)}（--create で作れます）")
     # **アプリ側と食い違っていないか見る。** ここがずれると画面が黙って空になる
@@ -116,23 +119,30 @@ def show(token: str, app: str) -> None:
     tip_jar = os.path.join(os.path.dirname(HERE), "RailAngyerApp", "Sources",
                            "Game", "TipJar.swift")
     wanted = [line.split('"')[1] for line in open(tip_jar, encoding="utf-8")
-              if '"com.non-migi.RailAngyerApp.tip' in line]
+              if '"com.nonmigi.railangyer.tip' in line]
     for product_id in wanted:
         print(f"  {product_id}: {'ある' if product_id in found else '**ASC に無い**'}")
 
 
 def price_point(token: str, iap_id: str, yen: int) -> str:
-    """その金額にあたる値段の札を探す。**無ければ近いものを見せて止まる**"""
-    points = get(f"/v2/inAppPurchases/{iap_id}/pricePoints"
-                 f"?filter[territory]={BASE_TERRITORY}&limit=200",
-                 token).get("data", [])
+    """その金額にあたる値段の札を探す。**無ければ近いものを見せて止まる**
+
+    > ⚠️ **1回では取り切れない。** 値段の札は800近くあり、`limit` の上限は200。
+    > 最初の200件だけを見ると「¥2,980 は無い」と誤って判断してしまう
+    > （実際、それで近い額として ¥2,180 までしか出てこなかった）。
+    > `links.next` を最後まで辿ること"""
     by_price = {}
-    for point in points:
-        raw = point["attributes"].get("customerPrice")
-        try:
-            by_price[int(float(raw))] = point["id"]
-        except (TypeError, ValueError):
-            continue
+    path = (f"/v2/inAppPurchases/{iap_id}/pricePoints"
+            f"?filter[territory]={BASE_TERRITORY}&limit=200")
+    while path:
+        page = get(path, token)
+        for point in page.get("data", []):
+            raw = point["attributes"].get("customerPrice")
+            try:
+                by_price[int(float(raw))] = point["id"]
+            except (TypeError, ValueError):
+                continue
+        path = page.get("links", {}).get("next")
     if yen in by_price:
         return by_price[yen]
     near = sorted(by_price, key=lambda v: abs(v - yen))[:6]
@@ -140,13 +150,48 @@ def price_point(token: str, iap_id: str, yen: int) -> str:
                      + " ".join(f"¥{v}" for v in sorted(near)))
 
 
+def set_price(token: str, iap_id: str, yen: int) -> None:
+    """値段を1つだけ入れる。始まりの日を空にすると「いまから」になる"""
+    point = price_point(token, iap_id, yen)
+    request("POST", "/v1/inAppPurchasePriceSchedules", token, {
+        "data": {"type": "inAppPurchasePriceSchedules",
+                 "relationships": {
+                     "inAppPurchase": {"data": {"type": "inAppPurchases",
+                                                "id": iap_id}},
+                     "baseTerritory": {"data": {"type": "territories",
+                                                "id": BASE_TERRITORY}},
+                     "manualPrices": {"data": [{"type": "inAppPurchasePrices",
+                                                "id": "${price}"}]}}},
+        "included": [{"type": "inAppPurchasePrices", "id": "${price}",
+                      "attributes": {"startDate": None},
+                      "relationships": {
+                          "inAppPurchaseV2": {"data": {"type": "inAppPurchases",
+                                                       "id": iap_id}},
+                          "inAppPurchasePricePoint": {
+                              "data": {"type": "inAppPurchasePricePoints",
+                                       "id": point}}}}]})
+    print(f"  値段を入れました（¥{yen}）")
+
+
 def create(token: str, app: str, apply: bool) -> None:
     found = existing(token, app)
 
     for name, tip in TIPS.items():
-        product_id = f"com.non-migi.RailAngyerApp.{name}"
+        product_id = f"com.nonmigi.railangyer.{name}"
+
+        # **途中で止まった商品を拾い直せるようにする。** 商品と文面まで入って
+        # 値段で落ちる、ということが実際に起きた。作り直しはできない
+        # （製品IDは一度使うと変えられない）ので、足りないぶんだけ足す
         if product_id in found:
-            print(f"[{product_id}] すでにあります")
+            iap_id = found[product_id]["id"]
+            schedule = get(f"/v2/inAppPurchases/{iap_id}/iapPriceSchedule",
+                           token).get("data")
+            if schedule:
+                print(f"[{product_id}] すでにあります")
+                continue
+            print(f"[{product_id}] 値段だけ入れ直す　¥{tip['price']}")
+            if apply:
+                set_price(token, iap_id, tip["price"])
             continue
 
         print(f"[{product_id}] 作る　¥{tip['price']}　消耗型　"
@@ -175,25 +220,7 @@ def create(token: str, app: str, apply: bool) -> None:
                              "data": {"type": "inAppPurchases", "id": iap_id}}}}})
         print(f"  文面を入れました（{len(tip['text'])}言語）")
 
-        point = price_point(token, iap_id, tip["price"])
-        request("POST", "/v1/inAppPurchasePriceSchedules", token, {
-            "data": {"type": "inAppPurchasePriceSchedules",
-                     "relationships": {
-                         "inAppPurchase": {"data": {"type": "inAppPurchases",
-                                                    "id": iap_id}},
-                         "baseTerritory": {"data": {"type": "territories",
-                                                    "id": BASE_TERRITORY}},
-                         "manualPrices": {"data": [{"type": "inAppPurchasePrices",
-                                                    "id": "${price}"}]}}},
-            "included": [{"type": "inAppPurchasePrices", "id": "${price}",
-                          "attributes": {"startDate": None},
-                          "relationships": {
-                              "inAppPurchaseV2": {"data": {"type": "inAppPurchases",
-                                                           "id": iap_id}},
-                              "inAppPurchasePricePoint": {
-                                  "data": {"type": "inAppPurchasePricePoints",
-                                           "id": point}}}}]})
-        print(f"  値段を入れました（¥{tip['price']}）")
+        set_price(token, iap_id, tip["price"])
 
     if not apply:
         print("\n（--yes を付けると実際に作ります）")

@@ -535,7 +535,9 @@ def set_availability(token: str, app: str, wanted: list[str], apply: bool) -> No
         print("\n（--yes を付けると実際に入れます）")
         return
 
-    included = [{"type": "territoryAvailabilities", "id": f"${code}",
+    # **仮のIDは `${…}` の形でなければならない**（`$AFG` だと 409 で
+    # 「invalid format」と返る）。中括弧を忘れやすいので f-string にしない
+    included = [{"type": "territoryAvailabilities", "id": "${" + code + "}",
                  "attributes": {"available": True},
                  "relationships": {"territory": {
                      "data": {"type": "territories", "id": code}}}}
@@ -552,6 +554,24 @@ def set_availability(token: str, app: str, wanted: list[str], apply: bool) -> No
     print("入れました")
 
 
+def set_content_rights(token: str, app: str, uses: bool, apply: bool) -> None:
+    """コンテンツ配信権。**空のままだと提出できない。**
+
+    聞かれているのは「第三者のコンテンツを含むか、含むなら権利があるか」。
+    このアプリは駅の座標（国土数値情報）と地図（OpenStreetMap 由来の表示）を
+    載せていて、出典も画面に出している（`AttributionView`）ので
+    「含む・権利あり」が素直"""
+    value = "USES_THIRD_PARTY_CONTENT" if uses else "DOES_NOT_USE_THIRD_PARTY_CONTENT"
+    print(f"コンテンツ配信権: {value}")
+    if apply:
+        request("PATCH", f"/v1/apps/{app}", token,
+                {"data": {"type": "apps", "id": app,
+                          "attributes": {"contentRightsDeclaration": value}}})
+        print("入れました")
+    else:
+        print("\n（--yes を付けると実際に入れます）")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="App Store の審査提出まわり")
     parser.add_argument("--show", action="store_true", help="足りないものを並べる")
@@ -562,6 +582,8 @@ def main() -> None:
                         help="主カテゴリ（と副カテゴリ）を決める 例: NAVIGATION HEALTH_AND_FITNESS")
     parser.add_argument("--territories", nargs="+", metavar="国",
                         help="配信する国。world で全世界 例: --territories world")
+    parser.add_argument("--content-rights", choices=["uses", "none"],
+                        help="コンテンツ配信権に答える（uses=第三者のものを含む）")
     parser.add_argument("--submit", action="store_true", help="審査へ出す")
     parser.add_argument("--yes", action="store_true",
                         help="実際に送る（付けないあいだは何も書き込まない）")
@@ -579,6 +601,8 @@ def main() -> None:
         set_categories(token, app, args.category, args.yes)
     elif args.territories:
         set_availability(token, app, args.territories, args.yes)
+    elif args.content_rights:
+        set_content_rights(token, app, args.content_rights == "uses", args.yes)
     elif args.submit:
         submit(token, app, args.yes)
     else:
