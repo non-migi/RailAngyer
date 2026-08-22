@@ -27,17 +27,18 @@ final class TipJar {
         var caption: String {
             switch product.id {
             case TipJar.productIDs[0]: appLocalized("コーヒー1杯ぶん")
-            case TipJar.productIDs[1]: appLocalized("ランチ1回ぶん")
-            case TipJar.productIDs[2]: appLocalized("しっかり応援")
+            case TipJar.productIDs[1]: appLocalized("しっかり応援")
             default: appLocalized("応援する")
             }
         }
     }
 
+    /// **並び順はここが正。金額は App Store Connect 側が正。**
+    /// 少額と、しっかり出したい人ぶんの2段だけにしてある。
+    /// 段を増やすほど「どれにしよう」で手が止まるので、迷わせない
     static let productIDs = [
         "com.non-migi.RailAngyerApp.tip300",
-        "com.non-migi.RailAngyerApp.tip600",
-        "com.non-migi.RailAngyerApp.tip1000"
+        "com.non-migi.RailAngyerApp.tip2980"
     ]
 
     private(set) var tiers: [Tier] = []
