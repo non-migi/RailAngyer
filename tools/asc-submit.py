@@ -476,12 +476,83 @@ def submit(token: str, app: str, apply: bool) -> None:
     print(f"3. 出しました: {done['data']['attributes'].get('state')}")
 
 
+# --- カテゴリと配信する国 ----------------------------------------------------
+
+def set_categories(token: str, app: str, names: list[str], apply: bool) -> None:
+    """主カテゴリと副カテゴリを決める。
+    **`GAMES` を選ぶと副カテゴリは2つ要る**（`GAMES_BOARD` のような子カテゴリ）。
+    それ以外は主だけでよく、副は付けても付けなくてもよい"""
+    info = get(f"/v1/apps/{app}/appInfos", token).get("data", [])
+    if not info:
+        raise SystemExit("appInfo が取れません")
+    info_id = info[0]["id"]
+
+    relationships = {"primaryCategory": {
+        "data": {"type": "appCategories", "id": names[0]}}}
+    if len(names) > 1:
+        relationships["secondaryCategory"] = {
+            "data": {"type": "appCategories", "id": names[1]}}
+
+    print(f"主カテゴリ: {names[0]}")
+    print(f"副カテゴリ: {names[1] if len(names) > 1 else '（付けない）'}")
+    if apply:
+        request("PATCH", f"/v1/appInfos/{info_id}", token,
+                {"data": {"type": "appInfos", "id": info_id,
+                          "relationships": relationships}})
+        print("入れました")
+    else:
+        print("\n（--yes を付けると実際に入れます）")
+
+
+def set_availability(token: str, app: str, wanted: list[str], apply: bool) -> None:
+    """配信する国。`world` で全世界。
+    **これは v2 の口**（`/v2/appAvailabilities`）で、国ぶんの本体を
+    `included` に並べて一度に送る。1国だけ足す口は無い"""
+    territories = [t["id"] for t in
+                   get("/v1/territories?limit=200", token).get("data", [])]
+    chosen = territories if wanted == ["world"] else wanted
+    unknown = [t for t in chosen if t not in territories]
+    if unknown:
+        raise SystemExit(f"知らない国コードです: {' '.join(unknown)}")
+
+    print(f"配信する国: {len(chosen)}か国"
+          f"{'（全世界）' if chosen == territories else '（' + ' '.join(chosen) + '）'}")
+    # **これから増える国にも出すか。** 全世界を選んだなら、後から
+    # App Store に加わった国にも自動で並ぶほうが自然
+    open_to_new = chosen == territories
+    print(f"これから増える国: {'出す' if open_to_new else '出さない'}")
+
+    if not apply:
+        print("\n（--yes を付けると実際に入れます）")
+        return
+
+    included = [{"type": "territoryAvailabilities", "id": f"${code}",
+                 "attributes": {"available": True},
+                 "relationships": {"territory": {
+                     "data": {"type": "territories", "id": code}}}}
+                for code in chosen]
+    request("POST", "/v2/appAvailabilities", token, {
+        "data": {"type": "appAvailabilities",
+                 "attributes": {"availableInNewTerritories": open_to_new},
+                 "relationships": {
+                     "app": {"data": {"type": "apps", "id": app}},
+                     "territoryAvailabilities": {
+                         "data": [{"type": "territoryAvailabilities", "id": item["id"]}
+                                  for item in included]}}},
+        "included": included})
+    print("入れました")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="App Store の審査提出まわり")
     parser.add_argument("--show", action="store_true", help="足りないものを並べる")
     parser.add_argument("--localizations", action="store_true",
                         help="AppStore/<言語>/ の文面でロケールを作る・入れ直す")
     parser.add_argument("--screenshots", metavar="DIR", help="スクリーンショットを入れ替える")
+    parser.add_argument("--category", nargs="+", metavar="ID",
+                        help="主カテゴリ（と副カテゴリ）を決める 例: NAVIGATION HEALTH_AND_FITNESS")
+    parser.add_argument("--territories", nargs="+", metavar="国",
+                        help="配信する国。world で全世界 例: --territories world")
     parser.add_argument("--submit", action="store_true", help="審査へ出す")
     parser.add_argument("--yes", action="store_true",
                         help="実際に送る（付けないあいだは何も書き込まない）")
@@ -495,6 +566,10 @@ def main() -> None:
         push_localizations(token, app, args.yes)
     elif args.screenshots:
         upload_screenshots(token, app, args.screenshots, args.yes)
+    elif args.category:
+        set_categories(token, app, args.category, args.yes)
+    elif args.territories:
+        set_availability(token, app, args.territories, args.yes)
     elif args.submit:
         submit(token, app, args.yes)
     else:

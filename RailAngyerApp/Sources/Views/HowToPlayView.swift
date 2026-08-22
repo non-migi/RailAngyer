@@ -16,6 +16,7 @@ struct HowToPlayView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
+                        hero
                         Text("鉄道の駅を、実際に歩いて巡ります。")
                             .font(.headline)
                         Text("サイコロを振った目の数だけ駅を進み、着いた駅で誰かの書いた「お題」をこなします。ゴールの駅に着いたら終わりです。")
@@ -24,17 +25,21 @@ struct HowToPlayView: View {
                     .padding(.vertical, 4)
                 }
 
+                // **導線の名前は画面の実物に合わせる。** ここが古いと、
+                // 初めて開いた人が存在しないメニューを探すことになる。
+                // ルール（コース・区間・サイコロ・お題の見え方）は端末の設定ではなく
+                // 「その日どう歩くか」なので、設定画面から予定を立てる画面へ移してある
                 Section("遊ぶ順番") {
-                    step(1, "コースと区間を決める", "設定＞ルール設定。国 → 都道府県 → 路線 の順にたどって選びます。",
-                         "slider.horizontal.3")
-                    step(2, "お題を書く", "区間の駅に、その駅でやることを書きます。1つの駅に書けるのは1人1個までです。",
-                         "square.and.pencil")
+                    step(1, "予定を立てる", "ホームの「予定」から。国 → 都道府県 → 路線 の順にコースを選び、スタートとゴールを決めます。",
+                         "slider.horizontal.3", "HowToStep1")
+                    step(2, "お題を書く", "ホームの「お題」から、区間の駅に、その駅でやることを書きます。1つの駅に書けるのは1人1個までです。",
+                         "square.and.pencil", "HowToStep2")
                     step(3, "サイコロを振る", "出た目の数だけ先の駅が行き先になります。",
-                         "dice")
+                         "dice", "HowToStep3")
                     step(4, "そこまで歩く", "通り道の駅も1駅ずつ通過します。駅に近づくと自動で到着になります。",
-                         "figure.walk")
+                         "figure.walk", "HowToStep4")
                     step(5, "お題をこなす", "着いた駅のお題が1つ引かれます。終わったら次のサイコロへ。",
-                         "checkmark.circle")
+                         "checkmark.circle", "HowToStep5")
                 }
 
                 Section {
@@ -43,9 +48,9 @@ struct HowToPlayView: View {
                     bullet("圏外でも遊べます",
                            "記録は端末に残り、電波が戻ったときにまとめて共有されます。")
                     bullet("みんなで遊ぶには",
-                           "設定＞みんなで遊ぶ からルームを作り、招待コードか共有リンクを仲間に渡します。")
+                           "ホームの「みんなで遊ぶ」からルームを作り、招待コードか共有リンクを仲間に渡します。すでに誰かが作っているなら、招待コードを入れて参加します。")
                     bullet("お題を先に見せるかどうか",
-                           "設定＞お題の見え方 で、当日までのお楽しみにするか、いつでも見えるようにするかを選べます。")
+                           "予定を立てるときの「詳細設定」で、全員に見えるようにするか、着いた人だけにするかを選べます。サイコロや到着の判定もここです。")
                 } header: {
                     Text("困ったとき")
                 }
@@ -76,16 +81,51 @@ struct HowToPlayView: View {
         }
     }
 
+    /// 見出しの絵。**無ければ何も出さない。**
+    ///
+    /// 絵は `tools/make-artwork.py` が後から入れる。まだ無いあいだも
+    /// 画面が壊れないよう、あるかどうかを見てから置く
+    @ViewBuilder private var hero: some View {
+        if let scene = Artwork.image("HowToHero") {
+            ZStack(alignment: .bottomTrailing) {
+                scene
+                    .resizable().scaledToFill()
+                    .frame(height: 132)
+                    .clipped()
+                Image("WalkingMascot")
+                    .resizable().scaledToFit()
+                    .frame(width: 78, height: 78)
+                    .padding(.trailing, 14)
+                    .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            }
+            .frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .accessibilityHidden(true)
+        }
+    }
+
     // **`String` ではなく `LocalizedStringKey` で受ける。**
     // `String` のまま渡すと、呼び出し側に書いた日本語が訳の対象にならない
     private func step(_ number: Int, _ title: LocalizedStringKey,
-                      _ detail: LocalizedStringKey, _ symbol: String) -> some View {
+                      _ detail: LocalizedStringKey, _ symbol: String,
+                      _ artwork: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
+            // 絵があれば絵の上に番号を、無ければ従来どおり丸に番号を置く
             ZStack {
-                Circle().fill(Theme.line.opacity(0.15))
-                Text("\(number)").font(.subheadline.bold()).foregroundStyle(Theme.line)
+                if let scene = Artwork.image(artwork) {
+                    scene.resizable().scaledToFill()
+                    Color.black.opacity(0.35)
+                } else {
+                    Circle().fill(Theme.line.opacity(0.15))
+                }
+                Text("\(number)")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Artwork.exists(artwork) ? .white : Theme.line)
             }
             .frame(width: 28, height: 28)
+            .clipShape(Artwork.exists(artwork)
+                       ? AnyShape(RoundedRectangle(cornerRadius: 7))
+                       : AnyShape(Circle()))
 
             VStack(alignment: .leading, spacing: 3) {
                 Label(title, systemImage: symbol)

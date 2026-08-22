@@ -65,6 +65,22 @@ private struct LaunchLoadingView: View {
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
 
+            // 風景の絵があれば地色の上に重ねる。**無ければ上の緑のまま**。
+            // 絵は `tools/make-artwork.py` が後から入れるので、
+            // 到着していない間もこの画面が壊れないようにしておく
+            if let scene = Artwork.image("LaunchScene") {
+                scene
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+
+                // **文字を絵に負けさせない。** 下側を落として白文字を読ませる
+                LinearGradient(colors: [.black.opacity(0.05), .black.opacity(0.45)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+            }
+
             VStack(spacing: 26) {
                 ZStack(alignment: .bottom) {
                     Capsule().fill(.white.opacity(0.22)).frame(width: 250, height: 3)
