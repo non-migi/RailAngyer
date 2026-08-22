@@ -199,6 +199,7 @@
 		8C919B61790E7CEBDC4103AE /* ResetJourneyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetJourneyUITests.swift; sourceTree = "<group>"; };
 		902E8A6CD54AD50C8860C443 /* ModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsTests.swift; sourceTree = "<group>"; };
 		91340569C4EC1AD41A62A06F /* AttributionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributionView.swift; sourceTree = "<group>"; };
+		91C20CC08D249C50B58DC5D2 /* store-caption.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "store-caption.py"; sourceTree = "<group>"; };
 		91CDEEE260865EBF8455D4E6 /* InviteLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteLink.swift; sourceTree = "<group>"; };
 		9577A67BEAAF07D613F921B7 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		95EF8FE62A29F60919E55E79 /* LocalizationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationUITests.swift; sourceTree = "<group>"; };
@@ -229,8 +230,10 @@
 		D11D3C151DB16D800074F495 /* ApiConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiConfiguration.swift; sourceTree = "<group>"; };
 		D6CDBAC8C60FB1763AE4CA74 /* Credentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Credentials.swift; sourceTree = "<group>"; };
 		D701D86DF2DC79B5F9E7D2A3 /* nanboku_sapporo_nakanoshima.gpx */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = nanboku_sapporo_nakanoshima.gpx; sourceTree = "<group>"; };
+		D7DF4B1A4EDD23172D955007 /* store-captions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "store-captions.json"; sourceTree = "<group>"; };
 		D80CE7F62882767E29A8AC06 /* DiceRollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceRollView.swift; sourceTree = "<group>"; };
 		D8A148FD068DA4157D095BB5 /* CourseSectionMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseSectionMapView.swift; sourceTree = "<group>"; };
+		D9CDC0147E9C32F0143B912F /* make-slides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "make-slides.swift"; sourceTree = "<group>"; };
 		DA85937C37DFE6C5A497BC44 /* asc-crashes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "asc-crashes.py"; sourceTree = "<group>"; };
 		DC4114A3D977E18BF4C5CD2F /* RailAngyerAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RailAngyerAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCBB233E437C10B275AC8E9A /* TipJar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJar.swift; sourceTree = "<group>"; };
@@ -243,6 +246,7 @@
 		F1D30F8A1690F5515077A8A5 /* asc-whattotest.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "asc-whattotest.py"; sourceTree = "<group>"; };
 		F21752CFD8C22E0039BDF405 /* prepare-simulator.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "prepare-simulator.sh"; sourceTree = "<group>"; };
 		F772C0174D0030FFE12D7BC7 /* GameSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionStoreTests.swift; sourceTree = "<group>"; };
+		FDED0C247E34068A3FD8A573 /* make-store-slides.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "make-store-slides.sh"; sourceTree = "<group>"; };
 		FFBD5F08B6D38E6F8547EF08 /* PhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoStore.swift; sourceTree = "<group>"; };
 		FFE244E3EF71098607B7D826 /* ResetProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetProgressTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -496,11 +500,15 @@
 				F1D30F8A1690F5515077A8A5 /* asc-whattotest.py */,
 				C4482509E841F318F1BA3572 /* make-artwork.py */,
 				C69A11BBEA34D2D1F71B5559 /* make-preview.sh */,
+				D9CDC0147E9C32F0143B912F /* make-slides.swift */,
+				FDED0C247E34068A3FD8A573 /* make-store-slides.sh */,
 				22A4C352CE2E5D3474D7ADB1 /* nanboku_full.gpx */,
 				D701D86DF2DC79B5F9E7D2A3 /* nanboku_sapporo_nakanoshima.gpx */,
 				17FD1F8322B5CA08A900795A /* nanboku_slow_asabu.gpx */,
 				F21752CFD8C22E0039BDF405 /* prepare-simulator.sh */,
 				1FEE96554B6F4AA60479F62D /* shoot-screenshots.sh */,
+				91C20CC08D249C50B58DC5D2 /* store-caption.py */,
+				D7DF4B1A4EDD23172D955007 /* store-captions.json */,
 			);
 			path = tools;
 			sourceTree = "<group>";
@@ -841,7 +849,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				DEVELOPMENT_LANGUAGE = ja;
 				DEVELOPMENT_TEAM = 949FXAWTYZ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -1002,7 +1010,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				DEVELOPMENT_LANGUAGE = ja;
 				DEVELOPMENT_TEAM = 949FXAWTYZ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
