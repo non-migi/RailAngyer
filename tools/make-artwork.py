@@ -83,6 +83,13 @@ CUTS = {
                   "lights in the distance",
         "note": "起動画面（ダーク）。launch-day と同じ構図で時間帯だけ変える",
     },
+    "store-bg": {
+        "size": (832, 1216),
+        "prompt": "vertical composition, wide empty sky over a distant railway town "
+                  "at golden hour, low horizon, rails curving in from the bottom edge, "
+                  "calm and spacious, plenty of empty sky",
+        "note": "ストアのスクリーンショットの地。**上半分は文字を載せるので空けておく**",
+    },
     "howto-hero": {
         "size": (1216, 832),
         "prompt": "wide view of a small local station platform, rails curving away, "

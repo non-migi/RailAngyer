@@ -561,7 +561,9 @@ private struct HomeDashboardView: View {
                     }
                 } else {
                     Text("まだ予定はありません")
-                    Text("ルールセットから予定を立てる")
+                    // **導線の名前は画面の実物に合わせる。** 設定を作り替えたとき
+                    // ルール設定を予定へ移したのに、ここが取り残されていた
+                    Text("下の「予定」から立てられます")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

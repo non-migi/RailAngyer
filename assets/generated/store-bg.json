@@ -1,0 +1,10 @@
+{
+  "model": "nai-diffusion-5-full",
+  "prompt": "vertical composition, wide empty sky over a distant railway town at golden hour, low horizon, rails curving in from the bottom edge, calm and spacious, plenty of empty sky, anime background art, no humans, soft cel shading, clean lineart, warm natural light, gentle color palette, railway, detailed scenery",
+  "undesired": "people, person, character, text, letters, watermark, signature, logo, ui, frame, border, 3d render, photo, blurry, lowres",
+  "seed": 1908472573,
+  "steps": 28,
+  "sampler": "k_euler_ancestral",
+  "size": "832x1216",
+  "note": "ストアのスクリーンショットの地。**上半分は文字を載せるので空けておく**"
+}
