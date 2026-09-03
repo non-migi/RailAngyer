@@ -38,6 +38,7 @@
 		462B244869A041D213278872 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = 91FE2E0A08D63D744015264E /* TelemetryDeck */; };
 		4709BDB2B2425BDFE948D576 /* GameSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F772C0174D0030FFE12D7BC7 /* GameSessionStoreTests.swift */; };
 		4BA80320271A109545402F7F /* JourneySummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC980FA50EF6D2BF43C9A954 /* JourneySummaryView.swift */; };
+		4BB45E62FEC8C1858A67A58B /* PreviewVideoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA97B284658F6FB72533B735 /* PreviewVideoTests.swift */; };
 		518D2299AA99EBE7576AE457 /* room.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E0CB81EAFFC74827CB26EBF /* room.json */; };
 		54DC56B9D286D910F8C1CC74 /* LocalizationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95EF8FE62A29F60919E55E79 /* LocalizationUITests.swift */; };
 		582BE1269E3829872FFDF18E /* RoomJoinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221879CB631B13ABDD16A06A /* RoomJoinView.swift */; };
@@ -166,6 +167,7 @@
 		3B470BF27494F68A94DA16FA /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
 		3C804299584BFF82C68B12EA /* StationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDetailView.swift; sourceTree = "<group>"; };
 		4120077374AB985D7AD2EE89 /* JourneySummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneySummary.swift; sourceTree = "<group>"; };
+		505F5BA0C2C62D79741B1254 /* record-preview.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "record-preview.sh"; sourceTree = "<group>"; };
 		5241C4F1484E4B126481D40B /* WalkTimingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkTimingTests.swift; sourceTree = "<group>"; };
 		525521B92A37E4A38094FC8D /* JourneySummaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneySummaryTests.swift; sourceTree = "<group>"; };
 		52B71D4CDFE3DB6C27819831 /* RailAngyerApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RailAngyerApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -210,6 +212,7 @@
 		A918CF5987848EB98F173073 /* CourseRouteProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseRouteProvider.swift; sourceTree = "<group>"; };
 		AF4B9BA948A725CC7E2E785A /* ModerationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModerationUITests.swift; sourceTree = "<group>"; };
 		B0A9DC1AF76F6A2EB0AA7331 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		B1041AB78C1B8F4E19A7E561 /* asc-tips.cpython-314.pyc */ = {isa = PBXFileReference; path = "asc-tips.cpython-314.pyc"; sourceTree = "<group>"; };
 		B3EC0430B67A5EB105EF13A4 /* ModerationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModerationTests.swift; sourceTree = "<group>"; };
 		B5395CE6694D7536FA9F8ECB /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		B6C153F56C10A670455C8433 /* LapRuleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LapRuleUITests.swift; sourceTree = "<group>"; };
@@ -235,6 +238,7 @@
 		D8A148FD068DA4157D095BB5 /* CourseSectionMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseSectionMapView.swift; sourceTree = "<group>"; };
 		D9CDC0147E9C32F0143B912F /* make-slides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "make-slides.swift"; sourceTree = "<group>"; };
 		DA85937C37DFE6C5A497BC44 /* asc-crashes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "asc-crashes.py"; sourceTree = "<group>"; };
+		DA97B284658F6FB72533B735 /* PreviewVideoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewVideoTests.swift; sourceTree = "<group>"; };
 		DC4114A3D977E18BF4C5CD2F /* RailAngyerAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RailAngyerAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCBB233E437C10B275AC8E9A /* TipJar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJar.swift; sourceTree = "<group>"; };
 		DD720613D5121F6FD630D3DC /* Terms.en.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Terms.en.md; sourceTree = "<group>"; };
@@ -386,6 +390,7 @@
 				95EF8FE62A29F60919E55E79 /* LocalizationUITests.swift */,
 				AF4B9BA948A725CC7E2E785A /* ModerationUITests.swift */,
 				60704DCD90679AFAEBB91412 /* PhotoVisibleUITests.swift */,
+				DA97B284658F6FB72533B735 /* PreviewVideoTests.swift */,
 				390AED66EDE8AFEBBFACE189 /* RailAngyer.storekit */,
 				8C919B61790E7CEBDC4103AE /* ResetJourneyUITests.swift */,
 				257D88AD64F7FB5DE49EDF5C /* RestoreUITests.swift */,
@@ -439,6 +444,7 @@
 			children = (
 				CE9361C387FFA5C775A13476 /* asc-crashes.cpython-314.pyc */,
 				CD565BA7CCD6C84ED9468718 /* asc-submit.cpython-314.pyc */,
+				B1041AB78C1B8F4E19A7E561 /* asc-tips.cpython-314.pyc */,
 			);
 			path = __pycache__;
 			sourceTree = "<group>";
@@ -506,6 +512,7 @@
 				D701D86DF2DC79B5F9E7D2A3 /* nanboku_sapporo_nakanoshima.gpx */,
 				17FD1F8322B5CA08A900795A /* nanboku_slow_asabu.gpx */,
 				F21752CFD8C22E0039BDF405 /* prepare-simulator.sh */,
+				505F5BA0C2C62D79741B1254 /* record-preview.sh */,
 				1FEE96554B6F4AA60479F62D /* shoot-screenshots.sh */,
 				91C20CC08D249C50B58DC5D2 /* store-caption.py */,
 				D7DF4B1A4EDD23172D955007 /* store-captions.json */,
@@ -671,6 +678,7 @@
 				54DC56B9D286D910F8C1CC74 /* LocalizationUITests.swift in Sources */,
 				5A3B4FA3AD2D9B006B5D4FB6 /* ModerationUITests.swift in Sources */,
 				DACFE2A82A073E7669EB0136 /* PhotoVisibleUITests.swift in Sources */,
+				4BB45E62FEC8C1858A67A58B /* PreviewVideoTests.swift in Sources */,
 				A01CF141257F4AB4EBFD08E6 /* ResetJourneyUITests.swift in Sources */,
 				6DAFF2B6642475CE585D1E79 /* RestoreUITests.swift in Sources */,
 				EF0CAB5579043DEC0609F9B6 /* ResumeButtonUITests.swift in Sources */,
@@ -849,7 +857,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 34;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_LANGUAGE = ja;
 				DEVELOPMENT_TEAM = 949FXAWTYZ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -1010,7 +1018,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 34;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_LANGUAGE = ja;
 				DEVELOPMENT_TEAM = 949FXAWTYZ;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;

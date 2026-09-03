@@ -52,7 +52,7 @@ final class SupportUITests: XCTestCase {
                       "商品が無いのに、理由も一覧も出ていない")
 
         if listed.exists {
-            for caption in ["コーヒー1杯ぶん", "ランチ1回ぶん", "しっかり応援"] {
+            for caption in ["コーヒー1杯ぶん", "しっかり応援"] {
                 XCTAssertTrue(app.staticTexts[caption].exists, "「\(caption)」が出ていない")
             }
         }

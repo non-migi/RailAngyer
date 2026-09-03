@@ -1,10 +1,38 @@
 # App Store Connect でやること
 
-更新日: 2026-08-22 ／ 状態の確認は `python3 tools/asc-submit.py --show`
+更新日: 2026-09-03 ／ 状態の確認は `python3 tools/asc-submit.py --show`
 
 **まず `--show` を叩くこと。** この文書は書いた時点の話で、実際に足りないものは
 いつでもそこに出る。以下は「ブラウザでしかできないこと」と「私が代われること」を
 分けて、やる順に並べたもの。
+
+---
+
+## 2026-09-02 の審査結果（ビルド34・却下）と対応
+
+| 指摘 | 中身 | 対応 | 残り |
+|---|---|---|---|
+| 4 Design | iPad Air 11インチで**ボタンが画面から切れる** | ターンの画面（`TurnFlowView`）が縦に収まらないと中央寄せで上下がはみ出していた。本文をスクロールにし、頭と足を固定（ビルド35） | 無し |
+| 2.1(b) | 応援の App内課金が**審査に出ていない** | 2商品とも「配信可能な国」が空で MISSING_METADATA だった。全175国を入れて READY_TO_SUBMIT にした | **ブラウザで版に紐づける**（下記） |
+| 1.5 Safety | サポートURL `https://non-migi.github.io/railangyer-legal/` が 404 | リポジトリはあったが GitHub Pages が有効になっていなかった。有効化し、連絡先（メール）も置いた。いまは 200 | 無し |
+
+### App内課金を版に紐づける（ブラウザ必須）
+
+> ⚠️ **アプリの最初の版が承認されるまで、App内課金は単独で審査に出せない。**
+> API の `POST /v1/inAppPurchaseSubmissions` は 409（"not in a valid state"）で弾かれ、
+> `reviewSubmissionItems` にも App内課金を足す口が無い。初回だけは版と束ねて出す。
+
+**行き方**: App Store Connect → マイApp → RailAngyer → 左の「iOS App 1.0」→
+ページ内「App内課金とサブスクリプション」の「＋」→ `tip300` と `tip2980` を選ぶ → 保存。
+
+そのあとで提出（`asc-submit.py --submit --yes`、またはブラウザの「審査へ追加」）。
+提出の入れ物（reviewSubmission `ed8e1b45…`）は UNRESOLVED_ISSUES で残っているので、
+ブラウザから出すときは同じ入れ物に「項目を追加」で 1.0 と App内課金を足して出す。
+
+### 審査への返信（任意）
+
+却下メッセージへの返信欄に、何を直したかを一言書いておくと再審査が速い。
+文面の例はこの文書の末尾。
 
 ---
 
@@ -194,3 +222,21 @@ python3 tools/asc-submit.py --submit --yes
 
 > **審査提出は取り消しに手間がかかる。** 出したあとで気づいても、
 > 取り下げて出し直すことになる。`--show` が空になってから出すこと。
+
+---
+
+## 審査への返信の例（2026-09-03）
+
+```
+Thank you for the review. We have addressed all three issues:
+
+- Guideline 4 (Design): The turn screen (shown after rolling the dice) did not fit
+  the shorter iPad compatibility window, so its bottom button was clipped. The body
+  of that screen now scrolls while the header and the action button stay on screen.
+  Fixed in build 35.
+- Guideline 2.1(b): The two in-app purchases (com.nonmigi.railangyer.tip300 and
+  com.nonmigi.railangyer.tip2980) are now attached to version 1.0 and submitted
+  together with this build. Both have review screenshots.
+- Guideline 1.5: The Support URL https://non-migi.github.io/railangyer-legal/ is now
+  live and includes a contact e-mail address.
+```

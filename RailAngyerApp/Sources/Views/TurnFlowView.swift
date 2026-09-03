@@ -30,8 +30,16 @@ struct TurnFlowView: View {
         VStack(spacing: 12) {
             header
             turnTiming
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // **本文だけを送れるようにする。** 縦に収まらないとき、素の VStack は
+            // 全体を中央に寄せて上下をはみ出させるので、頭の切替と足のボタンが
+            // 画面の外へ出てしまう（iPad の互換表示は iPhone より短く、審査で
+            // 「ボタンが切れている」と指摘された）。頭と足は固定し、真ん中だけ動かす
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             action
         }
         .padding()
@@ -205,6 +213,11 @@ struct TurnFlowView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// 歩いている最中の地図の高さ。
+    /// **スクロールの中では「余りを全部」が効かない**（高さ無限は 0 に潰れる）ので、
+    /// 決め打ちにする。短い窓（iPad の互換表示）でも文字とボタンが先に収まる値
+    private let mapHeight: CGFloat = 260
+
     /// 地図。**全体マップを選んでいればそちらを出す**
     @ViewBuilder
     private var map: some View {
@@ -221,7 +234,7 @@ struct TurnFlowView: View {
         if store.stationsInOrder.count >= 2 {
             JourneyTrackMapView(store: store)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                .frame(maxHeight: .infinity)
+                .frame(height: mapHeight)
         } else {
             nextStationMap
         }
@@ -237,7 +250,7 @@ struct TurnFlowView: View {
                            radius: location.rule.radius,
                            route: routes.route)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                .frame(maxHeight: .infinity)
+                .frame(height: mapHeight)
                 .task(id: target.orderNo) {
                     await routes.ensureRoute(from: location.lastLocation, to: target)
                 }
