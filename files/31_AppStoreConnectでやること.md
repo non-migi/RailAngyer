@@ -13,21 +13,28 @@
 | 指摘 | 中身 | 対応 | 残り |
 |---|---|---|---|
 | 4 Design | iPad Air 11インチで**ボタンが画面から切れる** | ターンの画面（`TurnFlowView`）が縦に収まらないと中央寄せで上下がはみ出していた。本文をスクロールにし、頭と足を固定（ビルド35） | 無し |
-| 2.1(b) | 応援の App内課金が**審査に出ていない** | 2商品とも「配信可能な国」が空で MISSING_METADATA だった。全175国を入れて READY_TO_SUBMIT にした | **ブラウザで版に紐づける**（下記） |
+| 2.1(b) | 応援の App内課金が**審査に出ていない** | 2商品とも「配信可能な国」が空で MISSING_METADATA だった。全175国を入れ、版と同じ枠で提出した（下記の手順） | 無し |
 | 1.5 Safety | サポートURL `https://non-migi.github.io/railangyer-legal/` が 404 | リポジトリはあったが GitHub Pages が有効になっていなかった。有効化し、連絡先（メール）も置いた。いまは 200 | 無し |
 
-### App内課金を版に紐づける（ブラウザ必須）
+### App内課金を版に紐づける（ブラウザと API の合わせ技。2026-09-03 に通った手順）
 
 > ⚠️ **アプリの最初の版が承認されるまで、App内課金は単独で審査に出せない。**
 > API の `POST /v1/inAppPurchaseSubmissions` は 409（"not in a valid state"）で弾かれ、
 > `reviewSubmissionItems` にも App内課金を足す口が無い。初回だけは版と束ねて出す。
 
-**行き方**: App Store Connect → マイApp → RailAngyer → 左の「iOS App 1.0」→
-ページ内「App内課金とサブスクリプション」の「＋」→ `tip300` と `tip2980` を選ぶ → 保存。
+> ⚠️ **版のページの「App Reviewに追加」は押さない。** IAP を入れる前に提出まで進んでしまい、
+> 2回それで出し直しになった。「チェックを入れるダイアログ」は存在しない。
 
-そのあとで提出（`asc-submit.py --submit --yes`、またはブラウザの「審査へ追加」）。
-提出の入れ物（reviewSubmission `ed8e1b45…`）は UNRESOLVED_ISSUES で残っているので、
-ブラウザから出すときは同じ入れ物に「項目を追加」で 1.0 と App内課金を足して出す。
+1. 提出済みの枠があれば、ブラウザの「App Review」→「提出をキャンセル」
+2. ブラウザで「配信 → 収益化 → App内課金 → 商品」→「保存」の隣の「**審査用に追加**」。
+   これでブラウザ側が**未提出の下書き枠**を作る（「アプリバージョンを追加してください」と赤く出るが構わない）
+3. その下書き枠に API から版を入れる（`POST /v1/reviewSubmissionItems` に appStoreVersion）。
+   別の枠に版が入っていたら先に `DELETE /v1/reviewSubmissionItems/{id}` で外す（未提出なら消せる）
+4. もう1商品も「審査用に追加」。枠の items が [iap, version, iap] になるのを API で確かめる
+5. `PATCH /v1/reviewSubmissions/{id}` に `submitted: true` → 版も IAP も WAITING_FOR_REVIEW になる
+
+2026-09-03 13:41（UTC）に、この手順で 1.0（ビルド35）と tip300 / tip2980 を提出した（枠 `905ca9a5…`）。
+空の枠 `06c57995…` が残っているが、API からは消せない。害はない。
 
 ### 審査への返信（任意）
 
