@@ -44,6 +44,8 @@ PLATFORM = "IOS"
 # 撮るのは 6.9インチのシミュレータでよく、`shoot-screenshots.sh` が
 # 1290×2796 に直してから渡す
 DISPLAY_TYPE = "APP_IPHONE_67"
+# Appプレビュー（動画）の枠。スクリーンショットとは別の名前を使う
+PREVIEW_TYPE = "IPHONE_67"
 SCREENSHOT_SIZE = (1290, 2796)
 
 
@@ -357,6 +359,73 @@ def push_localizations(token: str, app: str, apply: bool) -> None:
         raise SystemExit(f"\n入らなかった言語: {' '.join(failed)}")
 
 
+def upload_preview(token: str, app: str, path: str, locale: str, apply: bool) -> None:
+    """Appプレビュー（動画）を1つの言語に入れる。
+
+    **必須ではない。** 無くても審査は通る。入れるなら 15〜30秒・886×1920。
+    置き換えるときは古いものを消してから入れる（1つの枠に3つまで入るが、
+    黙って増えると意図しない並びになる）。
+
+    > ⚠️ **Apple は実機で撮ることを求めている。** シミュレータの録画でも
+    > 通ることは多いが、指摘される余地がある。
+    """
+    payload = open(path, "rb").read()
+    name = os.path.basename(path)
+    version = editable_version(token, app)
+    target = None
+    for item in localizations(token, version["id"]):
+        if item["attributes"]["locale"] == locale:
+            target = item
+            break
+    if not target:
+        raise SystemExit(f"{locale} の文面がありません（--localizations で作れます）")
+
+    sets = get(f"/v1/appStoreVersionLocalizations/{target['id']}/appPreviewSets",
+               token).get("data", [])
+    existing = next((s for s in sets
+                     if s["attributes"]["previewType"] == PREVIEW_TYPE), None)
+
+    print(f"[{locale}] {name}（{len(payload) // 1024 // 1024}MB）を "
+          f"{PREVIEW_TYPE} に入れる")
+    if not apply:
+        print("\n（--yes を付けると実際に入れます）")
+        return
+
+    if existing:
+        for old in get(f"/v1/appPreviewSets/{existing['id']}/appPreviews",
+                       token).get("data", []):
+            request("DELETE", f"/v1/appPreviews/{old['id']}", token)
+            print(f"  消す: {old['attributes'].get('fileName')}")
+        set_id = existing["id"]
+    else:
+        set_id = request("POST", "/v1/appPreviewSets", token, {
+            "data": {"type": "appPreviewSets",
+                     "attributes": {"previewType": PREVIEW_TYPE},
+                     "relationships": {"appStoreVersionLocalization": {
+                         "data": {"type": "appStoreVersionLocalizations",
+                                  "id": target["id"]}}}}})["data"]["id"]
+        print("  枠を作りました")
+
+    reserved = request("POST", "/v1/appPreviews", token, {
+        "data": {"type": "appPreviews",
+                 "attributes": {"fileName": name, "fileSize": len(payload)},
+                 "relationships": {"appPreviewSet": {
+                     "data": {"type": "appPreviewSets", "id": set_id}}}}})
+    preview_id = reserved["data"]["id"]
+    for operation in reserved["data"]["attributes"]["uploadOperations"]:
+        offset = operation["offset"]
+        chunk = payload[offset:offset + operation["length"]]
+        headers = {h["name"]: h["value"] for h in operation.get("requestHeaders", [])}
+        request(operation["method"], operation["url"], token,
+                raw=chunk, headers=headers, authorize=False)
+    request("PATCH", f"/v1/appPreviews/{preview_id}", token, {
+        "data": {"type": "appPreviews", "id": preview_id,
+                 "attributes": {"uploaded": True,
+                                "sourceFileChecksum":
+                                    hashlib.md5(payload).hexdigest()}}})
+    print("  入れました（Apple 側の変換に数分かかります）")
+
+
 def push_app_info(token: str, app: str, apply: bool) -> None:
     """アプリの名前とサブタイトルを、言語ごとに入れる。
 
@@ -648,6 +717,10 @@ def main() -> None:
                         help="主カテゴリ（と副カテゴリ）を決める 例: NAVIGATION HEALTH_AND_FITNESS")
     parser.add_argument("--territories", nargs="+", metavar="国",
                         help="配信する国。world で全世界 例: --territories world")
+    parser.add_argument("--preview", metavar="MP4",
+                        help="Appプレビュー（動画）を入れる")
+    parser.add_argument("--preview-locale", default="ja", metavar="言語",
+                        help="どの言語に入れるか（既定 ja）")
     parser.add_argument("--app-info", action="store_true",
                         help="名前とサブタイトルを言語ごとに入れる")
     parser.add_argument("--primary-locale", metavar="言語",
@@ -671,6 +744,8 @@ def main() -> None:
         set_categories(token, app, args.category, args.yes)
     elif args.territories:
         set_availability(token, app, args.territories, args.yes)
+    elif args.preview:
+        upload_preview(token, app, args.preview, args.preview_locale, args.yes)
     elif args.app_info:
         push_app_info(token, app, args.yes)
     elif args.primary_locale:
